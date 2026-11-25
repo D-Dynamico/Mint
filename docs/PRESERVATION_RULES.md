@@ -1,0 +1,70 @@
+# Preservation rules (domain rules)
+
+The core product rule: fix damage, preserve identity. When in doubt, refuse honestly rather than fabricate.
+
+## What to fix
+Scratches, swirl marks, small and medium dents, scuffed or cracked bumper paint, dirt and mud, water spots, faded or yellowed headlights, oxidised paint, dull trim, dirty wheels (clean, never replace).
+
+## What must never change
+- Make, model, trim, body style
+- Paint colour and finish (gloss/matte/metallic), exact shade
+- Wheels: design, size, colour
+- Badges, logos, number plate (text and position)
+- Camera angle, framing, crop
+- Background, surroundings, lighting direction, time of day
+- Aftermarket parts present in the original (spoilers, roof racks, stickers)
+
+## §4 Inspection output (JSON schema)
+```
+is_car: bool
+view: "exterior" | "interior" | "partial" | "unclear"
+usable: bool           # sharp enough, car mostly in frame, not too dark
+issues: [ {type, location, severity: "minor"|"moderate"|"severe"} ]
+too_severe: bool       # structural damage, missing panels, deployed airbags, burnt, crushed
+reason: str            # one line, user-facing if we stop
+car_identity: {make_guess, colour, body_style, plate_visible: bool}
+```
+`car_identity` is reused by verification (§6.1).
+
+## §5 Edit prompt
+Built from the inspection. Always two parts:
+1. Fix list: name each detected issue and its location.
+2. Preserve list: the full "must never change" list above, plus the detected colour and body style.
+End with: "Change nothing that is not on the fix list. Output the same photo with only these repairs."
+Stricter retry prompt (§6.3) adds the specific check that failed (e.g. "the wheels changed, keep the original wheels exactly").
+
+## §6.1 AI judge
+Gemini vision gets before + after, returns JSON:
+```
+same_make_model: bool, same_colour: bool, same_wheels: bool,
+same_plate: bool | null, same_angle: bool, same_background: bool,
+issues_fixed: [str], new_artifacts: [str], pass: bool
+```
+Pass only if every identity field is true (or null where not visible) and `new_artifacts` is empty.
+
+## §6.2 Deterministic check
+The judge is a Gemini model grading an image made by a Gemini model, so it may go easy on its own output. This check matters most. Add a check that isn't an AI:
+- Size mismatch: the edit model may return a different resolution. If the aspect ratio differs from the original by more than 2%, fail (framing or crop changed). Otherwise resize the output to the original's dimensions before comparing. Never compare images of different sizes.
+- Downscale both to 256px grayscale, compute SSIM (scikit-image) or a perceptual hash distance.
+- Refurbishment changes surfaces a bit. A changed angle, crop or background changes the structure a lot. Fail below `SIMILARITY_MIN`.
+- Tune `SIMILARITY_MIN` on the fixtures: log scores for good and bad outputs, pick a threshold between them, record it in DECISIONS.md.
+Overall pass = judge pass AND similarity pass.
+
+## §6.3 Retry
+At most one retry, with the stricter prompt. Second failure: send "I couldn't make a preview I'm confident keeps your car exactly as it is. Try a clearer, well-lit photo of the outside of the car." Never send a failed output.
+
+## §9 Edge cases (reply copy, keep short)
+| Case | Reply |
+|---|---|
+| Not a car | "That doesn't look like a car. Send a photo of the outside of your car." |
+| Blurry / dark / car cut off | "The photo is too blurry or dark for a reliable preview. Try one in good light with the whole car in frame." |
+| Interior shot | "I can only preview exterior repairs right now. Send a photo of the outside of the car." |
+| Too severe | "This looks like major damage (reason). A realistic preview isn't possible from a photo, a body shop inspection is the right next step." |
+| No visible damage | "Your car already looks in good shape, I didn't find anything to fix." No edit call. |
+| Several photos at once | Process the first, reply once: "One photo at a time, working on your first one." |
+| Non-image message (text, sticker, video, audio, location, non-image document) | "Send me a photo of your car and I'll show you how it could look after refurbishment." |
+| Photo sent as a document (`type: document`, `mime_type` image/jpeg or image/png) | Treat exactly like an image message. Not an edge case for the user. |
+| Unsupported image format (e.g. HEIC, animated webp) or larger than 10 MB | "I couldn't read that photo. Send it as a normal JPEG or PNG photo." No paid calls. |
+| Edit model returns no image (safety block, text-only reply) | Counts as a failed attempt, follows §6.3 (one retry, then the honest refusal). |
+| Media download fails, Gemini error or timeout (60s per call) | "Something went wrong on my side, please send the photo again in a minute." Log the error, release the lock. A failed paid call still counts toward the cap. |
+| Cap reached / paused | "Previews are paused for now, please try again later." |

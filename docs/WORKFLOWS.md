@@ -1,0 +1,52 @@
+# Workflows
+
+## Setup
+1. Create the venv and install:
+   - Windows (PowerShell): `python -m venv .venv; .venv\Scripts\Activate.ps1; pip install -r requirements.txt`
+   - macOS/Linux: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` on Windows, `cp` elsewhere), fill in values. `.env` is gitignored, never commit it.
+3. Meta: create app, add WhatsApp product, note `phone_number_id`, add test recipients (own number first, then HR with a heads-up about the code).
+4. Create a system user, generate a permanent token with `whatsapp_business_messaging` and `whatsapp_business_management`. Do this on day one.
+5. Set a billing alert in Gemini as a backstop. Real cap is in code (§8.4).
+6. `uvicorn app.main:app --reload --port 8000`, `ngrok http 8000`, set webhook URL + verify token in the Meta dashboard, subscribe to `messages`.
+
+## Build stages (exit criteria)
+### Stage 1: WhatsApp round trip
+- [ ] GET verify passes in the Meta dashboard
+- [ ] Signature check rejects a tampered body
+- [ ] Send a photo, get the same photo back
+- [ ] Sending the same event twice produces one reply (dedupe)
+- [ ] Status events are ignored
+
+### Stage 2: AI pipeline
+- [ ] Inspection returns valid JSON on all fixtures
+- [ ] Edit runs on all fixtures, outputs saved under `out/` for review
+- [ ] Quality gate: Gemini run twice on every fixture, each output scored for verification pass (judge + similarity) and a manual same-car check (colour, wheels, plate, angle, background, damage fixed, looks real). Gate passes if the manual same-car score is at least 7/10. Table recorded in DECISIONS.md
+- [ ] Verifier calibration: zero outputs that fail your manual check get past verification
+- [ ] Prompt versions compared the same way, best one kept, scores in DECISIONS.md
+- [ ] Every paid call goes through `guards.charge`
+
+Time-box prompt tuning (2-3 hours max). Verification catches what tuning misses.
+
+### Stage 3: Verification + edge cases
+- [ ] Judge + similarity both wired, threshold tuned and recorded
+- [ ] One retry then honest refusal
+- [ ] Every row of the §9 edge-case table has a test or manual check
+- [ ] Burst of 3 photos gives one result + one "one at a time" message
+- [ ] Caps and kill switch tested
+
+### Stage 4: Deploy + polish
+- [ ] Deployed on Render, /health ping set up (UptimeRobot or cron-job.org, ~10 min)
+- [ ] HF Space backup builds (Dockerfile, port 7860, secrets in Space settings)
+- [ ] Webhook pointed at the deployed URL, ngrok gone
+- [ ] Message the bot yourself before sending details to HR
+- [ ] README: what it does, how verification works, setup, note that the first reply may take a few extra seconds
+- [ ] Gallery: 5-6 before/after pairs, including a couple where verification caught a bad output
+- [ ] Demo video (if required)
+
+## Definition of done (any change)
+- Tests pass, new behaviour has a test
+- No paid call outside `guards.charge`
+- Secrets and full phone numbers not in logs
+- § cited in docstring and commit
+- DECISIONS.md updated if a choice changed, session.md rewritten
