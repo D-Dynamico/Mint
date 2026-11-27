@@ -92,3 +92,11 @@ Also: the gateway method is `edit_photo`, not `edit_image`, so the §8.4 boundar
 The full preview job is built and unit-tested, but real users stay on the Stage 1 echo until the Gemini key is on paid billing (free-tier content may be used by Google). Flip PIPELINE_ENABLED=true only on a paid key.
 The caption's fix list comes from the inspection (what we asked to fix), not the judge's issues_fixed, which claimed a fix on an unchanged photo in the live check.
 Rate-limit reply added to the §9 table (it had none). Rate limit counts jobs that pass the lock, before download; refused jobs aren't counted.
+
+## 2026-11-27: First paid edit run, prompt v2 says "no plate: don't add one" (§5, §6)
+Billing works. scripts/edit_fixtures.py on dent, scratches, muddy_car (gemini-3.1-flash-lite-image):
+- v1: dent PASS (ssim 0.941), scratches PASS (0.895), muddy_car failed twice: the model invented a front plate reading "DEFENDER" on a car with no visible plate. The judge caught it both times (same_plate, new_artifacts), so the honest refusal would have been sent.
+- v2 (prompt adds "no number plate visible: do not add one, and add no text anywhere" when plate_visible=false; retry hint covers added plates): 3/3 PASS on the first try. ssim dent 0.946, scratches 0.894, muddy_car 0.851. 18-35s per edit.
+- Ratio honoured: outputs 1200x896, 1264x848, 896x1200 for 4:3, 3:2, 3:4 inputs (all within 0.6%).
+- Manual check: all three are the same car, damage fixed, background intact. muddy_car came out dark grey vs inspected "black"; plausible under the mud, judge passed it. Watch colour on heavily dirty cars.
+- SSIM of real edits 0.78-0.95 vs >= 0.995 for a re-encoded original, so a "nothing repaired" upper bound is workable. SIMILARITY_MIN stays 0.75 until the quality gate's 2 runs x more fixtures.

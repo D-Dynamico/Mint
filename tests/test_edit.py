@@ -146,3 +146,10 @@ def test_s9_edit_without_image_returns_none(settings, inspection):
 def test_s9_unreadable_padded_output_returns_none():
     f = frame(fixture("car_night.jpg"))
     assert unframe(b"garbage", f) is None
+
+
+def test_s5_no_plate_visible_says_do_not_add_one(inspection):
+    # Live run: the model invented a plate on a car that had none.
+    no_plate = inspection.model_copy(update={"car_identity": inspection.car_identity.model_copy(update={"plate_visible": False})})
+    assert "do not add one" in build_prompt(no_plate)
+    assert "do not add one" not in build_prompt(inspection)  # BASE has a visible plate

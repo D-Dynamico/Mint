@@ -7,7 +7,8 @@ PIPELINE_ENABLED=false (default): photos are echoed (Stage 1), no model
 calls. True: the full preview pipeline:
 lock -> rate limit -> "working" -> download -> prepare -> inspect (§4) ->
 decide (§9) -> edit (§5) -> verify (§6) -> one stricter retry (§6.3) ->
-compose (§7) -> send. Max 2 edit calls per photo. Lock released in `finally`.
+compose (§7) -> send. Edit/verify/retry lives in app/pipeline/preview.py
+(max 2 edit calls per photo). Lock released in `finally`.
 """
 
 import logging
@@ -17,11 +18,10 @@ from app import guards, replies
 from app.config import Settings
 from app.guards import CapReached
 from app.pipeline import compose as composer
-from app.pipeline.edit import edit
 from app.pipeline.gemini import Gemini
 from app.pipeline.images import UnreadableImage, prepare
 from app.pipeline.inspect import decide, inspect
-from app.pipeline.verify import verify
+from app.pipeline.preview import generate
 from app.redact import mask_phone
 from app.whatsapp.client import MediaTooLarge, WhatsAppClient
 from app.whatsapp.events import InboundMessage
@@ -35,7 +35,6 @@ REPLY_ERROR = replies.ERROR
 ECHO_CAPTION = replies.ECHO_CAPTION
 
 SUPPORTED_MIME = {"image/jpeg", "image/png"}
-MAX_EDIT_ATTEMPTS = 2  # first try + one retry (§6.3, §8.4)
 
 
 async def handle_message(
@@ -116,29 +115,15 @@ async def _run_pipeline(msg: InboundMessage, settings: Settings, client: WhatsAp
         await client.send_text(msg.wa_id, verdict.reply)
         return
 
-    hints: list[str] | None = None
-    for attempt in range(1, MAX_EDIT_ATTEMPTS + 1):
-        out = await edit(photo, inspection, gemini, hints)
-        if out is None:  # §9: no image counts as a failed attempt
-            log.info("edit %d for %s: no image", attempt, who)
-            continue
-        result = await verify(photo, out[0], out[1], inspection, gemini, settings)
-        log.info(
-            "edit %d for %s: %s ssim=%s failed=%s",
-            attempt, who, "pass" if result.passed else "fail",
-            f"{result.similarity.score:.3f}" if result.similarity.score is not None else "-",
-            ",".join(result.failed) or "-",
-        )  # fmt: skip
-        if result.passed:
-            image = composer.compose(photo, out[0])
-            media_id = await client.upload_media(image, "image/jpeg")
-            await client.send_image(msg.wa_id, media_id, composer.caption(inspection))
-            log.info("preview sent to %s after %d edit(s) in %.1fs", who, attempt, time.monotonic() - t0)
-            return
-        hints = result.retry_hints
-
-    await client.send_text(msg.wa_id, replies.NOT_CONFIDENT)  # §6.3: never send a failed output
-    log.info("no confident preview for %s in %.1fs", who, time.monotonic() - t0)
+    preview = await generate(photo, inspection, gemini, settings)
+    if preview.image is None:
+        await client.send_text(msg.wa_id, replies.NOT_CONFIDENT)  # §6.3: never send a failed output
+        log.info("no confident preview for %s in %.1fs", who, time.monotonic() - t0)
+        return
+    image = composer.compose(photo, preview.image)
+    media_id = await client.upload_media(image, "image/jpeg")
+    await client.send_image(msg.wa_id, media_id, composer.caption(inspection))
+    log.info("preview sent to %s after %d edit(s) in %.1fs", who, len(preview.attempts), time.monotonic() - t0)
 
 
 async def _safe_reply(client: WhatsAppClient, to: str, text: str) -> None:

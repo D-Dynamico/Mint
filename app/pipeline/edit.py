@@ -45,6 +45,9 @@ def build_prompt(inspection: Inspection, retry_hints: list[str] | None = None, p
     c = inspection.car_identity
     fixes = "\n".join(f"- {i.type} on the {i.location} ({i.severity})" for i in inspection.issues)
     keep = "\n".join(f"- {k}" for k in MUST_NOT_CHANGE)
+    if not c.plate_visible:
+        # Live run 2026-11-27: on a muddy SUV with no plate the model invented a "DEFENDER" plate.
+        keep += "\n- there is no number plate visible in the photo: do not add one, and add no text anywhere"
     parts = [
         "Edit this photo of a car to show it professionally refurbished.",
         f"Fix list (repair only these):\n{fixes}",

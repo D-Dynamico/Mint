@@ -94,7 +94,7 @@ RETRY_HINTS = {
     "same_make_model": "the car's make or model changed, keep the exact same car",
     "same_colour": "the paint colour changed, keep the exact original shade and finish",
     "same_wheels": "the wheels changed, keep the original wheels exactly",
-    "same_plate": "the number plate changed, keep the original plate text and position exactly",
+    "same_plate": "the number plate changed or was added, keep the original plate exactly, and if there was none do not add one",
     "same_angle": "the camera angle changed, keep the exact original angle",
     "same_background": "the background changed, keep the original background exactly",
     "new_artifacts": "new objects or artifacts appeared, add nothing that is not in the original",
