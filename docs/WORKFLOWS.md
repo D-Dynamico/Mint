@@ -38,9 +38,9 @@ Time-box prompt tuning (2-3 hours max). Verification catches what tuning misses.
 - [x] Caps and kill switch tested
 
 ### Stage 4: Deploy + polish
-- [ ] Deployed on Render, /health ping set up (UptimeRobot or cron-job.org, ~10 min)
+- [x] Deployed on Render (https://mint-bot-tzj7.onrender.com), [ ] /health ping set up (UptimeRobot or cron-job.org, ~10 min)
 - [ ] HF Space backup builds (Dockerfile, port 7860, secrets in Space settings)
-- [ ] Webhook pointed at the deployed URL, ngrok gone
+- [x] Webhook pointed at the deployed URL, ngrok gone
 - [ ] Message the bot yourself before sending details to HR
 - [x] README: what it does, how verification works, setup, note that the first reply may take a few extra seconds
 - [x] render.yaml + Dockerfile ready (app runs from env vars alone, ~120 MB RAM)

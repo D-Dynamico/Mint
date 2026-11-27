@@ -3,7 +3,7 @@
 _Rewrite this file each session. Current work only. Past decisions go in docs/DECISIONS.md._
 
 ## Now (2026-11-28)
-- Stages 1-3 DONE. Bot is LIVE on the laptop (server + ngrok), PIPELINE_ENABLED=true, paid Gemini key. Branch stage2/inspection, last commit e7e4ad0, 295 tests
+- Stages 1-3 DONE. Bot is LIVE on Render (laptop server stopped), PIPELINE_ENABLED=true, paid Gemini key. Branch stage2/inspection, 295 tests
 - Pipeline: prepare -> inspect -> decide -> edit -> verify (similarity + edge + judge) -> one stricter retry -> compose. Shared loop in `app/pipeline/preview.py`
 - Models (all in .env): vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image, judge gemini-3.8-flash (price doubles 2027-01-01)
 - Quality gate passed, verifier calibrated: `fixtures/calibration/` (12 labelled real edits), `scripts.calibrate_verifier --runs 3` must show 0 leaks
