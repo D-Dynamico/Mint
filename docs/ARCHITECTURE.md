@@ -37,6 +37,7 @@ Keep `whatsapp/client.py` behind a small interface (`fetch_media`, `send_text`, 
 12. Compose before/after (§7), upload, send with caption: fixes list + AI-preview disclaimer.
 13. Any exception (download, Gemini error, timeout) gets the "something went wrong" reply from §9, never silence.
 14. Release lock in `finally`. Log timings, verification scores and call count (no full phone numbers).
+15. Follow-ups (pipeline on). The preview is one interactive message: image header, caption, buttons "Try again" and "Just the after photo". A refusal has "Try again". Typed "again", "after", "hi/help" work too, without model calls. The last prepared photo, its inspection and verified edit are kept per user in memory for 15 minutes (`app/recent.py`). Try again reruns edit + verify on the kept photo (no new inspection) through the same lock, rate limit and kill switch. Just the after photo sends the kept edit alone with an "AI preview" label; no paid calls. Any other text gets the "send me a photo" reply: no open-ended editing.
 
 ## §7 Composition and copy
 - One side-by-side image (reads better in chat than two messages). Labels "Before" / "After", small "AI preview" footer.

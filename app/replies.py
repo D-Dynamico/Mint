@@ -34,7 +34,35 @@ DISCLAIMER = "This is an AI preview, not a guaranteed repair result."
 
 ECHO_CAPTION = "Test mode: here is your photo back. Refurb previews are coming soon."
 
+# Follow-ups (§2): buttons under a preview or refusal, and plain-text commands.
+HELP = (
+    "Send a photo of your car's damage (scratches, dents, mud, faded lights, a flat tyre) and I'll show it refurbished. "
+    "After a preview, tap Try again or ask for just the after photo."
+)
+NOTHING_RECENT = "I don't have a recent photo from you anymore. Send the photo again and I'll make a new preview."
+NO_AFTER = "I don't have a finished preview to send on its own. Send a photo, or tap Try again."
+AFTER_CAPTION = "The after photo on its own. This is an AI preview, not a guaranteed repair result."
+BTN_RETRY = ("retry", "Try again")
+BTN_AFTER = ("after_only", "Just the after photo")
+
 ALL = [v for k, v in dict(globals()).items() if k.isupper() and isinstance(v, str)]
+
+_WORDS = {
+    "retry": {"again", "retry", "try again", "redo", "one more", "another"},
+    "after_only": {"after", "just after", "after only", "only after", "just the after photo", "single", "only the after photo"},
+    "help": {"hi", "hello", "hey", "help", "start", "menu", "how", "how does this work", "?"},
+}
+
+
+def intent(text: str | None, reply_id: str | None) -> str | None:
+    """Map a button tap or a short text to 'retry', 'after_only' or 'help' (no model call)."""
+    if reply_id in ("retry", "after_only"):
+        return reply_id
+    words = " ".join("".join(c for c in (text or "").lower() if c.isalnum() or c in " ?").split())
+    for name, options in _WORDS.items():
+        if words in options:
+            return name
+    return None
 
 # §6.3 specific refusal: say what went wrong in plain words. Keys are the
 # verify failure keys (app/pipeline/verify.RETRY_HINTS). Order = priority.

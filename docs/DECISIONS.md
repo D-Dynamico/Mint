@@ -170,3 +170,11 @@ Tried and rejected for catching light leftover scratches on a secondary panel (c
 - Re-inspecting the edited photo with the inspection model: found nothing on the bad ones, flagged good ones.
 - gemini-3.1-pro-preview as judge: 404 on the v1 API for this key.
 Known limit: a lightly half-repaired secondary panel can still be sent. Never a changed car. Next idea if it matters: inspection returns a box per damage, and a deterministic check measures how much each box changed.
+
+## 2026-11-28: Follow-ups: Try again and Just the after photo (§2, §7, §11)
+User asked about conversation: "try again" and getting just the refined image. Decided with the user: the side-by-side stays the default; the single after photo only on request.
+- Preview = one interactive message (image header, caption, buttons Try again / Just the after photo). Refusal = text with Try again. Fallback to plain image/text if Meta rejects buttons.
+- Typed "again", "after", "hi/help" handled by keyword (no model call). Other text keeps the "send me a photo" reply: no open-ended editing ("make it red" would break the same-car promise).
+- Last prepared photo + inspection + verified edit kept per user in memory for 15 min, never on disk. A new photo replaces it. Stop verdicts (not a car, too severe...) are not kept.
+- Try again: edit + verify on the kept photo, no new inspection (saves a vision call), through the same lock, rate limit (counts as a job) and kill switch. Still max 2 edits per run.
+- Just the after photo: no paid calls; full edit resolution with an "AI preview" label in the corner plus the disclaimer, so a standalone image can't pass as a photo of a repaired car.

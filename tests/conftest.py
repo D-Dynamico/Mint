@@ -40,8 +40,10 @@ def jobs(monkeypatch):
     """
     from app import worker
     from app.guards import dedupe, rate_limit, spend, user_lock
+    from app.recent import recent
 
     def reset():
+        recent.clear()
         dedupe.clear()
         spend.reset()
         user_lock.clear()

@@ -59,6 +59,29 @@ def compose(before: bytes, after: bytes) -> bytes:
         quality -= 10
 
 
+def after_only(after: bytes) -> bytes:
+    """The repaired image alone, with a small "AI preview" label so it can't pass as a real photo (§7)."""
+    img = Image.open(io.BytesIO(after)).convert("RGB")
+    img.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
+    w, h = img.size
+    size = max(14, min(w, h) // 28)
+    font = _font(size)
+    d = ImageDraw.Draw(img)
+    pad = size // 2
+    box = d.textbbox((0, 0), "AI preview", font=font)
+    tw, th = box[2] - box[0], box[3] - box[1]
+    x0, y0 = w - tw - 3 * pad, h - th - 3 * pad
+    d.rectangle([x0, y0, w - pad, h - pad], fill=BAR_COLOUR)
+    d.text((x0 + pad, y0 + pad - box[1]), "AI preview", fill=TEXT_COLOUR, font=font)
+    quality = JPEG_QUALITY
+    while True:
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality, optimize=True)
+        if buf.tell() <= MAX_BYTES or quality <= 50:
+            return buf.getvalue()
+        quality -= 10
+
+
 def caption(inspection: Inspection) -> str:
     """Short fix list + disclaimer, under WhatsApp's 1024-char caption limit."""
     lines = [f"- {replies.clean_model_text(i.type, 40)}, {replies.clean_model_text(i.location, 60)}" for i in inspection.issues]

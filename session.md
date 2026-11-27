@@ -8,7 +8,8 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Models (all in .env): vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image, judge gemini-3.8-flash (price doubles 2027-01-01)
 - Quality gate passed, verifier calibrated: `fixtures/calibration/` (12 labelled real edits), `scripts.calibrate_verifier --runs 3` must show 0 leaks
 - Thresholds: SIMILARITY_MIN 0.75, SIMILARITY_MAX 0.98, EDGE_SIMILARITY_MIN 0.82
-- Fixtures: 12 photos, all verdicts right. Fixable: dent, scratches, muddy_car, faded_headlights. Flat tyres now fixable but no fixture yet
+- Follow-ups: preview has buttons Try again / Just the after photo (15-min memory, app/recent.py); typed again/after/help work
+- Fixtures: 13 photos, all verdicts right. Fixable: dent, scratches, muddy_car, faded_headlights. Flat tyres now fixable but no fixture yet
 - Stage 4 DEPLOYED 2026-11-28: Render srv-dc4t63h5efls73al0i2g, https://mint-bot-tzj7.onrender.com (free, Singapore, branch stage2/inspection, autoDeploy off). Meta webhook moved there, verified
 
 ## Learned from live testing

@@ -15,6 +15,8 @@ class InboundMessage:
     wa_id: str            # sender, full number: never log it unmasked
     type: str             # raw WhatsApp type: text, image, document, sticker...
     media_id: str | None  # set when this is a usable photo (§3.3)
+    text: str | None = None      # body of a text message
+    reply_id: str | None = None  # id of a tapped reply button (interactive message)
 
     @property
     def is_photo(self) -> bool:
@@ -54,4 +56,9 @@ def _parse(msg: dict) -> InboundMessage | None:
         doc = msg.get("document") or {}
         if doc.get("mime_type") in IMAGE_MIME_TYPES:
             media_id = doc.get("id")
-    return InboundMessage(id=msg_id, wa_id=wa_id, type=mtype, media_id=media_id)
+    text = (msg.get("text") or {}).get("body") if mtype == "text" else None
+    reply_id = None
+    if mtype == "interactive":
+        inter = msg.get("interactive") or {}
+        reply_id = (inter.get("button_reply") or inter.get("list_reply") or {}).get("id")
+    return InboundMessage(id=msg_id, wa_id=wa_id, type=mtype, media_id=media_id, text=text, reply_id=reply_id)

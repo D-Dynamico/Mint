@@ -90,6 +90,24 @@ class WhatsAppClient:
             image["caption"] = caption
         await self._send(to, {"type": "image", "image": image})
 
+    async def send_buttons(
+        self, to: str, body: str, buttons: list[tuple[str, str]], image_media_id: str | None = None
+    ) -> None:
+        """Reply buttons (max 3, title max 20 chars), optional image header (§3.4).
+
+        A tap comes back as an inbound `interactive` message with the button id.
+        """
+        if not 1 <= len(buttons) <= 3 or any(len(title) > 20 for _, title in buttons):
+            raise ValueError("WhatsApp allows 1-3 buttons with titles of at most 20 characters")
+        interactive: dict = {
+            "type": "button",
+            "body": {"text": body[:1024]},
+            "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t}} for i, t in buttons]},
+        }
+        if image_media_id:
+            interactive["header"] = {"type": "image", "image": {"id": image_media_id}}
+        await self._send(to, {"type": "interactive", "interactive": interactive})
+
     async def _send(self, to: str, message: dict) -> None:
         payload = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, **message}
         await self._call("send message", "POST", f"/{self._s.wa_phone_number_id}/messages", json=payload)

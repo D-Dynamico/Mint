@@ -47,8 +47,17 @@ class FakeWA:
     async def send_image(self, to, media_id, caption=None):
         self.calls.append(("image", media_id, caption))
 
+    async def send_buttons(self, to, body, buttons, image_media_id=None):
+        self.calls.append(("buttons", body, [b[0] for b in buttons], image_media_id))
+
     def texts(self):
-        return [c[1] for c in self.calls if c[0] == "text"]
+        """Text bodies, including button messages without an image (refusals)."""
+        return [c[1] for c in self.calls if c[0] == "text" or (c[0] == "buttons" and c[3] is None)]
+
+    def preview(self):
+        """The last preview message: (caption, button ids, media id) or None."""
+        hits = [c for c in self.calls if c[0] == "buttons" and c[3] is not None]
+        return (hits[-1][1], hits[-1][2], hits[-1][3]) if hits else None
 
 
 def mirrored(data):
@@ -92,8 +101,8 @@ def edit_prompts(fake):
 def test_s2_full_preview_sent_with_caption(on):
     wa, fake = run(on, inspection(), EDIT_OK, judge())
     assert wa.texts() == [replies.WORKING]
-    kind, media_id, caption = wa.calls[-1]
-    assert (kind, media_id) == ("image", "UP1")
+    caption, buttons, media_id = wa.preview()
+    assert media_id == "UP1" and buttons == ["retry", "after_only"]
     assert replies.DISCLAIMER in caption and "scratch" in caption
     assert guards.spend.used("vision") == 2 and guards.spend.used("edit") == 1
     assert Image.open(io.BytesIO(wa.uploaded)).format == "JPEG"
@@ -104,14 +113,15 @@ def test_s6_3_judge_fail_retries_once_with_stricter_prompt(on):
     prompts = edit_prompts(fake)
     assert len(prompts) == 2
     assert RETRY_HINTS["same_wheels"] not in prompts[0] and RETRY_HINTS["same_wheels"] in prompts[1]
-    assert wa.calls[-1][0] == "image"
+    assert wa.preview() is not None
 
 
 def test_s6_3_two_failures_send_refusal_never_the_image(on):
     wa, fake = run(on, inspection(), EDIT_OK, judge(same_colour=False), EDIT_OK, judge(same_colour=False))
     assert wa.texts()[-1] == replies.not_confident(["same_colour"])
     assert "changed the paint colour" in wa.texts()[-1]
-    assert not any(c[0] in ("image", "upload") for c in wa.calls)
+    assert wa.preview() is None and not any(c[0] in ("image", "upload") for c in wa.calls)
+    assert wa.calls[-1][2] == ["retry"]  # refusal offers Try again only
     assert guards.spend.used("edit") == 2  # max 2 edit calls per photo
 
 
@@ -131,7 +141,7 @@ def test_s6_2_framing_fail_retries_and_skips_judge(on):
 
 def test_s6_1_invalid_judge_json_is_a_failed_attempt(on):
     wa, _ = run(on, inspection(), EDIT_OK, text_response("nope"), EDIT_OK, judge())
-    assert wa.calls[-1][0] == "image" and guards.spend.used("edit") == 2
+    assert wa.preview() is not None and guards.spend.used("edit") == 2
 
 
 # --- §9 stops: reply, no edit call ---

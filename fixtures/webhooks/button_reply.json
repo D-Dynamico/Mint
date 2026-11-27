@@ -1,0 +1,34 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "200000000000002",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550001111",
+              "phone_number_id": "100000000000001"
+            },
+            "contacts": [{"profile": {"name": "Test User"}, "wa_id": "919800000001"}],
+            "messages": [
+              {
+                "context": {"from": "15550001111", "id": "wamid.BOT1"},
+                "from": "919800000001",
+                "id": "wamid.BTN1",
+                "timestamp": "1764150100",
+                "type": "interactive",
+                "interactive": {
+                  "type": "button_reply",
+                  "button_reply": {"id": "retry", "title": "Try again"}
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

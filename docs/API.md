@@ -41,6 +41,10 @@ Meta may deliver the same event more than once even when we reply fast. Dedupe (
 - Image edit (§5): model ID from `IMAGE_MODEL`. Check the current model name and per-image price in the Gemini docs before use.
 - Edit output ratio: `ImageConfig.aspect_ratio` accepts only "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9" (google-genai 3.6.1). We request the nearest; photos more than 2% off are padded to it and the padding is cropped off the result (`app/pipeline/edit.py`). Unverified until billing: whether the model honours the requested ratio exactly.
 
+## Interactive messages (§2 follow-ups)
+- Send: `type: interactive`, `interactive.type: button`, optional `header: {type: image, image: {id}}`, `body.text` (max 1024), `action.buttons`: 1 to 3 `{type: reply, reply: {id, title}}`, title max 20 chars. If Meta rejects it, the worker resends as a plain image or text.
+- Receive: a tap arrives as an inbound message `type: interactive`, `interactive.button_reply.id` (our ids: `retry`, `after_only`). Free-form replies are allowed: the user wrote within the last 24h.
+
 ## Test setup facts
 - Meta test number: in development mode the bot can only message numbers added as test recipients (a small fixed number of them). Each recipient confirms with a code from Meta.
 - Temporary access token expires in 24h. Use a permanent system-user token.
