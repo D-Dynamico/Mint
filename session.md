@@ -4,21 +4,25 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 
 ## Now
 - Stage 1 (WhatsApp round trip), see docs/WORKFLOWS.md
-- Not started: repo scaffold, Meta app, test number
+- Live end to end: Meta -> ngrok -> /webhook -> signature ok -> parsed (text from own phone logged masked)
+- Done: scaffold, config (§11), GET verify (§3.1, passed in Meta), signature (§3.2), event filter incl. photo-as-document (§3.5, §9), /health (§10), access-log query stripping (§11). 30 tests pass
+- Meta IDs (not secret): app 1464380880094306, WABA 1145782664877841. App subscribed to `messages`; WABA -> app link added via `POST /{waba}/subscribed_apps` (it was missing, messages didn't arrive before that)
 
 ## Next
-1. Create Meta app, get test number, add own number + HR number as test recipients (warn HR about the verification code)
-2. Generate permanent system-user token (temp token dies in 24h)
-3. Webhook GET verify + POST receive with signature check (§3.1, §3.2)
-4. Echo: download incoming photo, upload it back, send it (§3.3)
+1. Permanent token (URGENT: temp tokens now only last ~1-2h)
+2. Dedupe on message ID (§8.1) before scheduling the job
+3. Echo: background job downloads the photo, uploads it back, sends it (§3.3, §3.4) via `app/whatsapp/client.py`
+4. Add HR as test recipient only once the bot works (warn them about the code)
 
 ## Open questions
 - Image model: check exact current Gemini image model ID in the docs before coding §5
 - Gemini quality gate on fixtures (docs/WORKFLOWS.md Stage 2)
 
 ## Blockers
-- None
+- Permanent system-user token: "Generate token" button not visible. Check own role is Admin (Business settings > People), system user role is Admin, app in the same business portfolio.
 
 ## Notes for next session
-- 2026-11-26 doc review done: added .gitignore, Windows setup commands, §6.2 size-mismatch rule, new §9 rows (document photos, unsupported format, no-image output, errors/timeouts), cold-start dedupe risk in DECISIONS.md
+- Venv in `.venv`, install with `pip install -r requirements-dev.txt`
+- Windows: `uvicorn --reload` hangs on reload while ngrok holds a connection. Run without --reload and restart by hand
+- ngrok URL (changes on restart, then update Meta callback): https://dodge-print-crewmate.ngrok-free.dev/webhook
 - Deferred: README (Stage 4)

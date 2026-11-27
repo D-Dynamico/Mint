@@ -2,8 +2,8 @@
 
 ## Setup
 1. Create the venv and install:
-   - Windows (PowerShell): `python -m venv .venv; .venv\Scripts\Activate.ps1; pip install -r requirements.txt`
-   - macOS/Linux: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+   - Windows (PowerShell): `python -m venv .venv; .venv\Scripts\Activate.ps1; pip install -r requirements-dev.txt`
+   - macOS/Linux: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
 2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` on Windows, `cp` elsewhere), fill in values. `.env` is gitignored, never commit it.
 3. Meta: create app, add WhatsApp product, note `phone_number_id`, add test recipients (own number first, then HR with a heads-up about the code).
 4. Create a system user, generate a permanent token with `whatsapp_business_messaging` and `whatsapp_business_management`. Do this on day one.
@@ -12,11 +12,11 @@
 
 ## Build stages (exit criteria)
 ### Stage 1: WhatsApp round trip
-- [ ] GET verify passes in the Meta dashboard
-- [ ] Signature check rejects a tampered body
+- [x] GET verify passes in the Meta dashboard
+- [x] Signature check rejects a tampered body (unit tests)
 - [ ] Send a photo, get the same photo back
 - [ ] Sending the same event twice produces one reply (dedupe)
-- [ ] Status events are ignored
+- [x] Status events are ignored (unit tests)
 
 ### Stage 2: AI pipeline
 - [ ] Inspection returns valid JSON on all fixtures
