@@ -3,27 +3,32 @@
 _Rewrite this file each session. Current work only. Past decisions go in docs/DECISIONS.md._
 
 ## Now
-- Stage 1 (WhatsApp round trip) DONE. All exit criteria ticked in docs/WORKFLOWS.md
-- Live: photo echoed back in ~4.6s, text gets the §9 "send me a photo" reply
-- Built: config (§11), verify (§3.1), signature (§3.2), event filter (§3.5, §9), dedupe (§8.1), WhatsApp client (§3.3, §3.4), echo worker with §9 error replies, /health (§10), log redaction (verify token, httpx URLs, phone numbers, §11). 54 tests pass, dedupe + signature mutation checks verified
-- Meta IDs (not secret): app 1464380880094306, WABA 1145782664877841, phone number ID 1407816655757559. WABA -> app link was added by API (`POST /{waba}/subscribed_apps`)
+- Stage 1 DONE (WhatsApp round trip, live). Stage 2 in progress
+- Done in Stage 2: spend cap + kill switch (§8.4), Gemini gateway `app/pipeline/gemini.py` (only SDK user, charge() before each call, SDK retries off), inspection (§4) + §9 decision, shared copy in `app/replies.py`, `scripts/inspect_fixtures.py`. 124 tests
+- Models: vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image (DECISIONS.md). Key is FREE tier: only fixtures go to Gemini, users stay on the echo
+- Billing blocked by Google fraud check (user retrying / support). Edits need billing
 
-## Next (Stage 2: AI pipeline)
-1. Check current Gemini vision + image model IDs and per-image price in the Gemini docs; fill VISION_MODEL / IMAGE_MODEL / GEMINI_API_KEY
-2. `guards.charge(kind)` spend cap (§8.4) BEFORE any Gemini code
-3. Fixtures: 4-5 damaged car photos + edge cases in `fixtures/cars/`
-4. Inspection (§4) with pydantic schema, then edit (§5), outputs to `out/`
-5. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo
-6. Add HR as test recipient only once previews work (warn them about the code)
+## Inspection prompt results (8 fixtures, all valid JSON, all verdicts correct after v3)
+- v1: close-ups (dent, scratches) refused as "partial" -> rule fixed, close-ups accepted
+- v2: broken headlight + torn bumper called fixable (no matching issue type) -> any damage outside fix list = too_severe
+- v3: pitch-dark night shot called "no damage" -> must see the paint to judge, else unusable
+- Current: dent/scratches/muddy fixable; all_mix/damaged_headlight too_severe; blurry/car_night unusable; cat not_car
+- Not yet run twice for stability (quality gate wants 2 runs)
 
-## Open questions
-- Gemini quality gate on fixtures (docs/WORKFLOWS.md Stage 2)
+## Next
+1. Fixtures still missing: interior, clean well-lit car (no damage), faded/yellowed headlights (cosmetic), one more cosmetic mix. all_mix is really an edge_severe case
+2. Deterministic similarity check (§6.2): no AI, needs Pillow + scikit-image
+3. Edit step (§5) prompt builder + stand-in until billing works
+4. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo
+5. Add HR as test recipient only once previews work
 
 ## Blockers
-- None
+- Google Cloud billing (needed for real edits only)
 
 ## Notes for next session
-- WA_TOKEN: system-user token (mint-bot, Car Polish portfolio 3004797236585421), expires 2027-01-26 14:14 UTC. Has extra scopes (business_management etc), optionally regenerate with only the two WhatsApp ones
-- Run without --reload on Windows (reload hangs while ngrok holds a connection), restart by hand
-- ngrok URL (changes on restart, then update Meta callback): https://dodge-print-crewmate.ngrok-free.dev/webhook
+- WA_TOKEN: system-user token (mint-bot), expires 2027-01-26 14:14 UTC. Extra scopes, optionally regenerate with only the two WhatsApp ones
+- Meta IDs: app 1464380880094306, WABA 1145782664877841, phone number ID 1407816655757559
+- Run uvicorn without --reload on Windows; ngrok URL https://dodge-print-crewmate.ngrok-free.dev/webhook (changes on restart)
+- Python scripts that rewrite text files must pass encoding="utf-8" (Windows default is cp1252)
+- dent.jpg has a Team-BHP watermark, car_night.jpg shows a readable plate: fine for tests, not for the public gallery
 - Deferred: README (Stage 4)

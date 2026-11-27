@@ -1,0 +1,37 @@
+"""User-facing reply copy (§9, §6.3, §7). Short, no em dashes.
+
+Single source so tests can check every string against the copy rules.
+"""
+
+NOT_IMAGE = "Send me a photo of your car and I'll show you how it could look after refurbishment."
+UNREADABLE = "I couldn't read that photo. Send it as a normal JPEG or PNG photo."
+ERROR = "Something went wrong on my side, please send the photo again in a minute."
+PAUSED = "Previews are paused for now, please try again later."
+
+NOT_CAR = "That doesn't look like a car. Send a photo of the outside of your car."
+BLURRY = "The photo is too blurry or dark for a reliable preview. Try one in good light where the damage is clearly visible."
+INTERIOR = "I can only preview exterior repairs right now. Send a photo of the outside of the car."
+TOO_SEVERE = (
+    "This looks like major damage ({reason}). A realistic preview isn't possible from a photo, "
+    "a body shop inspection is the right next step."
+)
+NO_DAMAGE = "Your car already looks in good shape, I didn't find anything to fix."
+ONE_AT_A_TIME = "One photo at a time, working on your first one."
+WORKING = "Got it, working on your preview (~20 sec)."
+NOT_CONFIDENT = (
+    "I couldn't make a preview I'm confident keeps your car exactly as it is. "
+    "Try a clearer, well-lit photo of the outside of the car."
+)
+DISCLAIMER = "This is an AI preview, not a guaranteed repair result."
+
+ECHO_CAPTION = "Test mode: here is your photo back. Refurb previews are coming soon."
+
+ALL = [v for k, v in dict(globals()).items() if k.isupper() and isinstance(v, str)]
+
+
+def clean_model_text(text: str, limit: int = 120) -> str:
+    """Make model-written text safe to show a user: one line, no em dashes, capped."""
+    one_line = " ".join((text or "").split())
+    one_line = one_line.replace("—", ",").replace("–", "-")
+    one_line = one_line.rstrip(".")
+    return one_line if len(one_line) <= limit else one_line[: limit - 3].rstrip() + "..."

@@ -11,6 +11,7 @@ app/
     client.py       fetch_media, upload_media, send_text, send_image (§3.3, §3.4)
     signature.py    HMAC check (§3.2)
   pipeline/
+    gemini.py       the ONLY module that imports the Gemini SDK; calls guards.charge before every model call (§8.4)
     inspect.py      Gemini vision: car? usable? issues? severity? (§4)
     edit.py         image edit call + prompt builder (§5)
     verify.py       AI judge + similarity score (§6)
@@ -48,7 +49,9 @@ All state is in memory (single instance, see DECISIONS.md). A restart resets it,
 - §8.3 Rate limit: max `USER_JOBS_PER_HOUR` (default 5) photo jobs per user per hour.
 - §8.4 Spend cap:
   - Counter of paid calls per UTC day. Edit calls count toward `DAILY_EDIT_CAP` (default 60), vision calls toward `DAILY_VISION_CAP` (default 300).
-  - Every paid call goes through `guards.charge(kind)`, which raises `CapReached` before the call, not after.
+  - Every paid call goes through `guards.charge(kind)`, which raises `CapReached` before the call, not after. A refused call isn't counted; an allowed call is counted even if the model call then fails (it may still be billed).
+  - The kill switch raises `GenerationPaused`, a subclass of `CapReached`, so one `except CapReached` gives the §9 "paused" reply for both.
+  - `tests/test_paid_call_boundary.py` fails if the Gemini SDK is imported, or a model method called, anywhere but `app/pipeline/gemini.py`, or if that module has fewer `charge(` calls than model calls.
   - Max edit calls per photo is 2 (first try + one retry), enforced in `worker.py` and asserted in tests.
   - `GENERATION_ENABLED=false` env var is a kill switch: bot replies "previews are paused" and makes no paid calls.
   - A Gemini billing alert is a backstop only. Google Cloud budgets alert by default, they don't stop charges, so the in-code cap is the real limit.

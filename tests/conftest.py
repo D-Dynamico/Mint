@@ -26,6 +26,9 @@ def settings() -> Settings:
         wa_app_secret=APP_SECRET,
         wa_verify_token=VERIFY_TOKEN,
         graph_api_version="v25.0",
+        gemini_api_key="test-gemini-key",
+        vision_model="test-vision-model",
+        image_model="test-image-model",
     )
 
 
@@ -38,7 +41,10 @@ def jobs(monkeypatch):
     from app import worker
     from app.guards import dedupe
 
+    from app.guards import spend
+
     dedupe.clear()
+    spend.reset()
     calls = []
 
     async def fake_handle(msg, settings, client=None):

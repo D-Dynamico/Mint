@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     vision_model: str | None = None
     image_model: str | None = None
+    gemini_timeout_seconds: float = Field(default=60.0, gt=0)  # §9: per call
 
     # Guards (§8)
     generation_enabled: bool = True

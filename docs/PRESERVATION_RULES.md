@@ -18,9 +18,9 @@ Scratches, swirl marks, small and medium dents, scuffed or cracked bumper paint,
 ```
 is_car: bool
 view: "exterior" | "interior" | "partial" | "unclear"
-usable: bool           # sharp enough, car mostly in frame, not too dark
+usable: bool           # sharp and lit enough to see the damage; a close-up of the damaged area counts
 issues: [ {type, location, severity: "minor"|"moderate"|"severe"} ]
-too_severe: bool       # structural damage, missing panels, deployed airbags, burnt, crushed
+too_severe: bool       # structural/crash damage, torn or missing panels, loose bumper, broken lights or glass, airbags, burnt, crushed. ANY damage outside the fix list counts
 reason: str            # one line, user-facing if we stop
 car_identity: {make_guess, colour, body_style, plate_visible: bool}
 ```
@@ -57,7 +57,7 @@ At most one retry, with the stricter prompt. Second failure: send "I couldn't ma
 | Case | Reply |
 |---|---|
 | Not a car | "That doesn't look like a car. Send a photo of the outside of your car." |
-| Blurry / dark / car cut off | "The photo is too blurry or dark for a reliable preview. Try one in good light with the whole car in frame." |
+| Blurry / dark / damage cut off or unclear (close-ups of the damage are fine) | "The photo is too blurry or dark for a reliable preview. Try one in good light where the damage is clearly visible." |
 | Interior shot | "I can only preview exterior repairs right now. Send a photo of the outside of the car." |
 | Too severe | "This looks like major damage (reason). A realistic preview isn't possible from a photo, a body shop inspection is the right next step." |
 | No visible damage | "Your car already looks in good shape, I didn't find anything to fix." No edit call. |

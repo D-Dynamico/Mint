@@ -54,3 +54,18 @@ Why: users often send car photos "as a file" to keep quality. Rejecting them wou
 ## 2026-11-27: System-user token with 60-day expiry, not "Never" (§3, §11)
 Why: the project only needs to run until about January 2027. A 60-day token (expires ~2027-01-26) switches itself off after that, so no live credential is left behind. Temp tokens from API Setup were rejected: they now last only ~1-2h.
 If the project runs longer: generate a new token on the same system user and update `WA_TOKEN` in `.env` and in the host's secret settings.
+
+## 2026-11-27: Models: gemini-3.5-flash-lite (vision), gemini-3.1-flash-lite-image (edit) (§4, §5, §6.1)
+Prices from aistudio.google.com/docs/pricing on 2026-11-27, verified verbatim:
+- Edit: gemini-3.1-flash-lite-image, $0.0336 per 1K output image, input $0.25/1M. Stable, Google's recommended migration target. Weakness "not optimized for multi-turn sequential editing" doesn't matter: our retry is a fresh call.
+- Vision: gemini-3.5-flash-lite, $0.30 in / $2.50 out per 1M, ~$0.001 per call, Stable, free tier available.
+- Per photo ~$0.04 typical, ~$0.08 with retry. DAILY_EDIT_CAP=60 bounds a bad day at ~$2.50.
+Rejected: gemini-3.1-flash-image ($0.067, 2x), gemini-3-pro-image ($0.134), gemini-2.5-flash-image (deprecated, shuts down 2027-03-15), gemini-2.5-flash-lite for vision (limited to accounts that used 2.5 before).
+Backup for the quality gate: gemini-nano-banana-2.1 (same $0.0336 per image, "conversational editing").
+Open: whether the edit model keeps the input aspect ratio (affects §6.2). Check on the first fixture.
+
+## 2026-11-27: Free tier only for fixtures until billing works (§4, §11)
+Google Cloud billing sign-up is blocked by Google's fraud check, so the key is free tier. Image models have no free tier, so edits are a stand-in until billing works. Free-tier content is used by Google to improve its products, so ONLY our own fixture photos go to Gemini. Real WhatsApp users stay on the Stage 1 echo until the project is on paid billing.
+
+## 2026-11-27: Close-up photos of the damage are accepted (§4, §9)
+First live run: sharp close-ups of a dented door and a scuffed bumper came back view="partial", usable=true, and the old rule refused every partial view. Users photograph the damage itself, so refusing close-ups would refuse the main use case. Now only usable=false or view="unclear" gets the "too blurry or dark" reply. Prompt says a close-up of the damaged area is usable.

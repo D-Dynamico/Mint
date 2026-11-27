@@ -7,6 +7,7 @@ echo in Stage 2. Runs after the webhook has already returned 200.
 
 import logging
 
+from app import replies
 from app.config import Settings
 from app.redact import mask_phone
 from app.whatsapp.client import MediaTooLarge, WhatsAppClient
@@ -14,11 +15,11 @@ from app.whatsapp.events import InboundMessage
 
 log = logging.getLogger("mint.worker")
 
-# §9 reply copy. Short, no em dashes.
-REPLY_NOT_IMAGE = "Send me a photo of your car and I'll show you how it could look after refurbishment."
-REPLY_UNREADABLE = "I couldn't read that photo. Send it as a normal JPEG or PNG photo."
-REPLY_ERROR = "Something went wrong on my side, please send the photo again in a minute."
-ECHO_CAPTION = "Test mode: here is your photo back. Refurb previews are coming soon."
+# §9 reply copy lives in app/replies.py.
+REPLY_NOT_IMAGE = replies.NOT_IMAGE
+REPLY_UNREADABLE = replies.UNREADABLE
+REPLY_ERROR = replies.ERROR
+ECHO_CAPTION = replies.ECHO_CAPTION
 
 SUPPORTED_MIME = {"image/jpeg", "image/png"}
 
