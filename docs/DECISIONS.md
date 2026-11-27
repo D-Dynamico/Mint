@@ -69,3 +69,10 @@ Google Cloud billing sign-up is blocked by Google's fraud check, so the key is f
 
 ## 2026-11-27: Close-up photos of the damage are accepted (§4, §9)
 First live run: sharp close-ups of a dented door and a scuffed bumper came back view="partial", usable=true, and the old rule refused every partial view. Users photograph the damage itself, so refusing close-ups would refuse the main use case. Now only usable=false or view="unclear" gets the "too blurry or dark" reply. Prompt says a close-up of the damaged area is usable.
+
+## 2026-11-27: SSIM at 256px grayscale, placeholder SIMILARITY_MIN=0.75 (§6.2)
+SSIM (scikit-image) rather than a perceptual hash: it scores structure locally, so a repaired patch costs little while a shifted frame costs a lot. Synthetic edits on 6 fixtures (dent, scratches, muddy_car, damaged_headlight, all_mix, crushed):
+- Local changes: re-encode q70 >= 0.995, grey patch over 4% of the frame 0.96-0.99, blurred centre 16% 0.91-0.97, half size 0.97-1.00
+- Framing changes: 8% shift 0.10-0.45, 10% zoom 0.10-0.39, mirror 0.11-0.31, different car 0.07
+0.75 sits in the gap. Placeholder only: real edits also shift colour and sharpness, so retune on real edit outputs once billing works (WORKFLOWS.md Stage 2).
+Rejected: perceptual hash (coarse 64-bit, a few bits per change, hard to tune), pixel MSE (punishes global colour shifts that are not identity changes).

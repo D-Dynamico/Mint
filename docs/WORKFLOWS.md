@@ -29,7 +29,7 @@
 Time-box prompt tuning (2-3 hours max). Verification catches what tuning misses.
 
 ### Stage 3: Verification + edge cases
-- [ ] Judge + similarity both wired, threshold tuned and recorded
+- [ ] Judge + similarity both wired, threshold tuned and recorded (similarity check built, placeholder 0.75; tune needs real edits)
 - [ ] One retry then honest refusal
 - [ ] Every row of the §9 edge-case table has a test or manual check
 - [ ] Burst of 3 photos gives one result + one "one at a time" message

@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     daily_vision_cap: int = Field(default=300, ge=0)
     user_jobs_per_hour: int = Field(default=5, ge=0)
 
-    # Verification (§6.2). Set after fixture tuning.
-    similarity_min: float | None = None
+    # Verification (§6.2). SSIM pass mark. 0.75 is a placeholder from synthetic
+    # edits; retune on real edit outputs once billing works (DECISIONS.md).
+    similarity_min: float = Field(default=0.75, gt=0, lt=1)
 
     @property
     def graph_base_url(self) -> str:
