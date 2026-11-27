@@ -16,9 +16,14 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Same verdicts on 2 consecutive runs for the first 8 (stability looks fine)
 - 10 MB crushed.jpg timed out (60s) until photos were shrunk first: `app/pipeline/images.prepare()` (EXIF rotate, max 1600px, JPEG, metadata stripped). Gateway now also wraps SDK network errors as GeminiError
 
+## Judge live check (`scripts/judge_fixtures.py`, synthetic edits on dent/scratches/muddy_car)
+- 9/9 right send/block outcome: unchanged passes, colour shift and sticker fail
+- Sticker always named new_artifacts; colour shift named same_colour only 1/3 (else background/artifacts), so retry hints may be off
+- First colour variant was a no-op on the silver car (low saturation), fixed in the script
+- GAP: an unchanged photo passes verify(), and the judge claimed "dent fixed" on it. issues_fixed is not trustworthy. Needs a "nothing was repaired" check; decide once real edits show what SSIM a genuine edit scores (re-encode alone is >= 0.995)
+
 ## Next
 1. Fixtures still missing: clean well-lit car (no damage), faded/yellowed headlights (cosmetic), one more cosmetic mix. all_mix is really an edge_severe case
-2. Optional free live check of the judge: fixture vs a synthetic colour-shifted copy (vision only, fixtures only)
 3. Edit step (§5) prompt builder + stand-in until billing works
 4. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo
 5. Add HR as test recipient only once previews work
