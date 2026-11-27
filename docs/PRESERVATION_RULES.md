@@ -68,3 +68,4 @@ At most one retry, with the stricter prompt. Second failure: send "I couldn't ma
 | Edit model returns no image (safety block, text-only reply) | Counts as a failed attempt, follows §6.3 (one retry, then the honest refusal). |
 | Media download fails, Gemini error or timeout (60s per call) | "Something went wrong on my side, please send the photo again in a minute." Log the error, release the lock. A failed paid call still counts toward the cap. |
 | Cap reached / paused | "Previews are paused for now, please try again later." |
+| Over the per-user rate limit (§8.3) | "You've sent a lot of photos this hour. Please try again a bit later." No download, no paid calls. |

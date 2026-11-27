@@ -19,21 +19,21 @@
 - [x] Status events are ignored (unit tests)
 
 ### Stage 2: AI pipeline
-- [ ] Inspection returns valid JSON on all fixtures
+- [x] Inspection returns valid JSON on all fixtures
 - [ ] Edit runs on all fixtures, outputs saved under `out/` for review
 - [ ] Quality gate: Gemini run twice on every fixture, each output scored for verification pass (judge + similarity) and a manual same-car check (colour, wheels, plate, angle, background, damage fixed, looks real). Gate passes if the manual same-car score is at least 7/10. Table recorded in DECISIONS.md
 - [ ] Verifier calibration: zero outputs that fail your manual check get past verification
 - [ ] Prompt versions compared the same way, best one kept, scores in DECISIONS.md
-- [ ] Every paid call goes through `guards.charge`
+- [x] Every paid call goes through `guards.charge`
 
 Time-box prompt tuning (2-3 hours max). Verification catches what tuning misses.
 
 ### Stage 3: Verification + edge cases
 - [ ] Judge + similarity both wired, threshold tuned and recorded (similarity check built, placeholder 0.75; tune needs real edits)
-- [ ] One retry then honest refusal
+- [x] One retry then honest refusal (unit tests, fake Gemini)
 - [ ] Every row of the §9 edge-case table has a test or manual check
-- [ ] Burst of 3 photos gives one result + one "one at a time" message
-- [ ] Caps and kill switch tested
+- [ ] Burst of 3 photos gives one result + one "one at a time" message (unit-tested with the lock; live check needs billing)
+- [x] Caps and kill switch tested
 
 ### Stage 4: Deploy + polish
 - [ ] Deployed on Render, /health ping set up (UptimeRobot or cron-job.org, ~10 min)

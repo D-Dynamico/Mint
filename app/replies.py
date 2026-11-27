@@ -17,6 +17,7 @@ TOO_SEVERE = (
 )
 NO_DAMAGE = "Your car already looks in good shape, I didn't find anything to fix."
 ONE_AT_A_TIME = "One photo at a time, working on your first one."
+RATE_LIMITED = "You've sent a lot of photos this hour. Please try again a bit later."
 WORKING = "Got it, working on your preview (~20 sec)."
 NOT_CONFIDENT = (
     "I couldn't make a preview I'm confident keeps your car exactly as it is. "

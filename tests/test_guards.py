@@ -126,3 +126,45 @@ def test_s8_4_module_charge_uses_shared_counter(settings):
     guards.charge("vision", settings)
     assert guards.spend.used("vision") == 1
     guards.spend.reset()
+
+
+# --- §8.2 per-user lock, §8.3 rate limit ---
+
+from app.guards import RateLimit, UserLock  # noqa: E402
+
+
+def test_s8_2_second_acquire_refused_until_release():
+    lock = UserLock()
+    assert lock.acquire("a") and not lock.acquire("a") and lock.acquire("b")
+    lock.release("a")
+    assert lock.acquire("a")
+
+
+def test_s8_2_busy_notice_once_per_burst_resets_on_release():
+    lock = UserLock()
+    lock.acquire("a")
+    assert lock.first_busy_notice("a") and not lock.first_busy_notice("a")
+    lock.release("a")
+    lock.acquire("a")
+    assert lock.first_busy_notice("a")
+
+
+def test_s8_3_rate_limit_rolling_hour():
+    now = [0.0]
+    rl = RateLimit(clock=lambda: now[0])
+    assert all(rl.allow("a", 5) for _ in range(5))
+    assert not rl.allow("a", 5) and rl.allow("b", 5)
+    now[0] = 3599
+    assert not rl.allow("a", 5)
+    now[0] = 3601
+    assert rl.allow("a", 5)
+
+
+def test_s8_3_refused_job_not_counted():
+    now = [0.0]
+    rl = RateLimit(clock=lambda: now[0])
+    rl.allow("a", 1)
+    for _ in range(10):
+        rl.allow("a", 1)  # refused, must not extend the window
+    now[0] = 3601
+    assert rl.allow("a", 1)

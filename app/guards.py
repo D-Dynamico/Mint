@@ -1,7 +1,7 @@
 """Guards (§8). All state in memory, single instance (DECISIONS.md).
 
-Dedupe (§8.1) and the spend cap `charge()` (§8.4). Per-user lock (§8.2) and
-rate limit (§8.3) land here next.
+Dedupe (§8.1), per-user lock (§8.2), rate limit (§8.3) and the spend cap
+`charge()` (§8.4).
 """
 
 import threading
@@ -48,6 +48,79 @@ class Dedupe:
 
 
 dedupe = Dedupe()
+
+
+# --- §8.2 per-user lock -----------------------------------------------------
+
+
+class UserLock:
+    """One photo job per user at a time (§8.2). Release in `finally`.
+
+    Jobs all run on the one event loop, so a plain set is enough: acquire and
+    release never interleave with each other.
+    """
+
+    def __init__(self):
+        self._busy: set[str] = set()
+        self._told: set[str] = set()  # users already sent "one at a time" this burst
+
+    def acquire(self, wa_id: str) -> bool:
+        if wa_id in self._busy:
+            return False
+        self._busy.add(wa_id)
+        return True
+
+    def release(self, wa_id: str) -> None:
+        self._busy.discard(wa_id)
+        self._told.discard(wa_id)
+
+    def first_busy_notice(self, wa_id: str) -> bool:
+        """True once per burst: §9 'reply once' to several photos at once."""
+        if wa_id in self._told:
+            return False
+        self._told.add(wa_id)
+        return True
+
+    def is_busy(self, wa_id: str) -> bool:
+        return wa_id in self._busy
+
+    def clear(self) -> None:
+        self._busy.clear()
+        self._told.clear()
+
+
+user_lock = UserLock()
+
+
+# --- §8.3 rate limit ----------------------------------------------------------
+
+RATE_WINDOW_SECONDS = 60 * 60
+
+
+class RateLimit:
+    """At most `limit` photo jobs per user in any rolling hour (§8.3)."""
+
+    def __init__(self, window: float = RATE_WINDOW_SECONDS, clock: Callable[[], float] = time.monotonic):
+        self._window = window
+        self._clock = clock
+        self._jobs: dict[str, list[float]] = {}
+
+    def allow(self, wa_id: str, limit: int) -> bool:
+        """Records the job if allowed. A refused job is not counted."""
+        now = self._clock()
+        recent = [t for t in self._jobs.get(wa_id, []) if t > now - self._window]
+        if len(recent) >= limit:
+            self._jobs[wa_id] = recent
+            return False
+        recent.append(now)
+        self._jobs[wa_id] = recent
+        return True
+
+    def clear(self) -> None:
+        self._jobs.clear()
+
+
+rate_limit = RateLimit()
 
 
 # --- §8.4 spend cap and kill switch -----------------------------------------

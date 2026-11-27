@@ -87,3 +87,8 @@ Rejected: perceptual hash (coarse 64-bit, a few bits per change, hard to tune), 
 The edit model only outputs 8 ratios (API.md). 9 of 10 fixtures are within 2% of one; car_night (974x1600) is 7.6% off 9:16, so its edit would always fail §6.2. Photos more than 2% off are padded with plain grey to the nearest ratio, the prompt says the border is padding, and the border is cropped off the result.
 Rejected: cropping the photo to the ratio (cuts off part of the user's car, maybe the damage), skipping the ratio request (model picks its own, unverified).
 Also: the gateway method is `edit_photo`, not `edit_image`, so the §8.4 boundary test can keep flagging the SDK's raw `models.edit_image()`.
+
+## 2026-11-27: Pipeline behind PIPELINE_ENABLED, default off (§2, §11)
+The full preview job is built and unit-tested, but real users stay on the Stage 1 echo until the Gemini key is on paid billing (free-tier content may be used by Google). Flip PIPELINE_ENABLED=true only on a paid key.
+The caption's fix list comes from the inspection (what we asked to fix), not the judge's issues_fixed, which claimed a fix on an unchanged photo in the live check.
+Rate-limit reply added to the §9 table (it had none). Rate limit counts jobs that pass the lock, before download; refused jobs aren't counted.

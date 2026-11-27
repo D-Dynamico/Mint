@@ -40,3 +40,5 @@ Break it on purpose, the suite must fail:
 - Let verify() pass on the judge alone, skipping the §6.2 result
 - Skip padding or the crop-back in §5 framing (an off-ratio photo must come back in its own framing)
 - Re-enable INFO logging for `httpx` (it logs signed media URLs, §11)
+- Skip the per-user lock or the rate limit in the worker (§8.2, §8.3)
+- Retry without the §6.3 hints (the second prompt must name what failed)

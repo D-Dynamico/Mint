@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     daily_edit_cap: int = Field(default=60, ge=0)
     daily_vision_cap: int = Field(default=300, ge=0)
     user_jobs_per_hour: int = Field(default=5, ge=0)
+    # Real previews for WhatsApp users (§2). Off: photos are echoed (Stage 1).
+    # Keep off while the Gemini key is free tier: user photos must not go to
+    # the free tier (DECISIONS.md 2026-11-27).
+    pipeline_enabled: bool = False
 
     # Verification (§6.2). SSIM pass mark. 0.75 is a placeholder from synthetic
     # edits; retune on real edit outputs once billing works (DECISIONS.md).

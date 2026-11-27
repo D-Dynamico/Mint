@@ -36,23 +36,26 @@ def settings() -> Settings:
 def jobs(monkeypatch):
     """Record scheduled background jobs instead of running them (no network).
 
-    Also resets the in-memory dedupe between tests (§8.1).
+    Also resets the in-memory guards between tests (§8).
     """
     from app import worker
-    from app.guards import dedupe
+    from app.guards import dedupe, rate_limit, spend, user_lock
 
-    from app.guards import spend
+    def reset():
+        dedupe.clear()
+        spend.reset()
+        user_lock.clear()
+        rate_limit.clear()
 
-    dedupe.clear()
-    spend.reset()
+    reset()
     calls = []
 
-    async def fake_handle(msg, settings, client=None):
+    async def fake_handle(msg, settings, client=None, gemini=None):
         calls.append(msg)
 
     monkeypatch.setattr(worker, "handle_message", fake_handle)
     yield calls
-    dedupe.clear()
+    reset()
 
 
 @pytest.fixture
