@@ -1,7 +1,7 @@
 """FastAPI app: webhook endpoints and health check (§2, §3.1, §3.2, §3.5, §10).
 
-The handler does no slow work: no model calls, no media downloads. Dedupe
-(§8.1) and the background job (§2 steps 4+) are added in the next step.
+The handler does no slow work: no model calls, no media downloads. It
+dedupes (§8.1), schedules the background job (§2 step 4) and returns 200.
 """
 
 import hmac
@@ -9,10 +9,12 @@ import json
 import logging
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Query, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import PlainTextResponse
 
+from app import worker
 from app.config import Settings, get_settings
+from app.guards import dedupe
 from app.redact import install_log_redaction, mask_phone
 from app.whatsapp.events import extract_messages
 from app.whatsapp.signature import verify_signature
@@ -47,8 +49,8 @@ def verify_webhook(
 
 
 @app.post("/webhook")
-async def receive_webhook(request: Request, settings: SettingsDep) -> Response:
-    """Inbound events (§2 steps 1-2). Signature first, on raw bytes (§3.2)."""
+async def receive_webhook(request: Request, background: BackgroundTasks, settings: SettingsDep) -> Response:
+    """Inbound events (§2 steps 1-4). Signature first, on raw bytes (§3.2)."""
     raw = await request.body()
     if not verify_signature(
         raw,
@@ -66,7 +68,10 @@ async def receive_webhook(request: Request, settings: SettingsDep) -> Response:
 
     messages = extract_messages(payload, settings.wa_phone_number_id)  # §3.5
     for m in messages:
+        if not dedupe.first_time(m.id):  # §8.1, before scheduling anything
+            log.info("duplicate msg ignored from=%s", mask_phone(m.wa_id))
+            continue
         log.info("inbound msg type=%s photo=%s from=%s", m.type, m.is_photo, mask_phone(m.wa_id))
-        # TODO(§8.1, §2): dedupe on m.id, then schedule the background job.
+        background.add_task(worker.handle_message, m, settings)  # runs after the 200
 
     return Response(status_code=200)

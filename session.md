@@ -3,26 +3,27 @@
 _Rewrite this file each session. Current work only. Past decisions go in docs/DECISIONS.md._
 
 ## Now
-- Stage 1 (WhatsApp round trip), see docs/WORKFLOWS.md
-- Live end to end: Meta -> ngrok -> /webhook -> signature ok -> parsed (text from own phone logged masked)
-- Done: scaffold, config (§11), GET verify (§3.1, passed in Meta), signature (§3.2), event filter incl. photo-as-document (§3.5, §9), /health (§10), access-log query stripping (§11). 30 tests pass
-- Meta IDs (not secret): app 1464380880094306, WABA 1145782664877841. App subscribed to `messages`; WABA -> app link added via `POST /{waba}/subscribed_apps` (it was missing, messages didn't arrive before that)
+- Stage 1 (WhatsApp round trip) DONE. All exit criteria ticked in docs/WORKFLOWS.md
+- Live: photo echoed back in ~4.6s, text gets the §9 "send me a photo" reply
+- Built: config (§11), verify (§3.1), signature (§3.2), event filter (§3.5, §9), dedupe (§8.1), WhatsApp client (§3.3, §3.4), echo worker with §9 error replies, /health (§10), log redaction (verify token, httpx URLs, phone numbers, §11). 54 tests pass, dedupe + signature mutation checks verified
+- Meta IDs (not secret): app 1464380880094306, WABA 1145782664877841, phone number ID 1407816655757559. WABA -> app link was added by API (`POST /{waba}/subscribed_apps`)
 
-## Next
-1. Permanent token (URGENT: temp tokens now only last ~1-2h)
-2. Dedupe on message ID (§8.1) before scheduling the job
-3. Echo: background job downloads the photo, uploads it back, sends it (§3.3, §3.4) via `app/whatsapp/client.py`
-4. Add HR as test recipient only once the bot works (warn them about the code)
+## Next (Stage 2: AI pipeline)
+1. Check current Gemini vision + image model IDs and per-image price in the Gemini docs; fill VISION_MODEL / IMAGE_MODEL / GEMINI_API_KEY
+2. `guards.charge(kind)` spend cap (§8.4) BEFORE any Gemini code
+3. Fixtures: 4-5 damaged car photos + edge cases in `fixtures/cars/`
+4. Inspection (§4) with pydantic schema, then edit (§5), outputs to `out/`
+5. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo
+6. Add HR as test recipient only once previews work (warn them about the code)
 
 ## Open questions
-- Image model: check exact current Gemini image model ID in the docs before coding §5
 - Gemini quality gate on fixtures (docs/WORKFLOWS.md Stage 2)
 
 ## Blockers
-- Permanent system-user token: "Generate token" button not visible. Check own role is Admin (Business settings > People), system user role is Admin, app in the same business portfolio.
+- None
 
 ## Notes for next session
-- Venv in `.venv`, install with `pip install -r requirements-dev.txt`
-- Windows: `uvicorn --reload` hangs on reload while ngrok holds a connection. Run without --reload and restart by hand
+- WA_TOKEN: system-user token (mint-bot, Car Polish portfolio 3004797236585421), expires 2027-01-26 14:14 UTC. Has extra scopes (business_management etc), optionally regenerate with only the two WhatsApp ones
+- Run without --reload on Windows (reload hangs while ngrok holds a connection), restart by hand
 - ngrok URL (changes on restart, then update Meta callback): https://dodge-print-crewmate.ngrok-free.dev/webhook
 - Deferred: README (Stage 4)

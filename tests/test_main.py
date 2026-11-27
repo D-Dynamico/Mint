@@ -66,3 +66,27 @@ def test_s11_full_phone_number_not_logged(client, caplog):
     post_signed(client, load_webhook("image_message.json"))
     assert "919800000001" not in caplog.text
     assert "***0001" in caplog.text
+
+
+def test_s8_1_same_message_twice_schedules_one_job(client, jobs):
+    payload = load_webhook("image_message.json")
+    assert post_signed(client, payload).status_code == 200
+    assert post_signed(client, payload).status_code == 200
+    assert [m.id for m in jobs] == ["wamid.IMG1"]
+
+
+def test_s8_1_burst_schedules_one_job_per_photo(client, jobs):
+    for event in load_webhook("burst_3_images.json"):
+        post_signed(client, event)
+    assert [m.id for m in jobs] == ["wamid.BURST1", "wamid.BURST2", "wamid.BURST3"]
+
+
+def test_s3_5_status_update_schedules_no_job(client, jobs):
+    post_signed(client, load_webhook("status_update.json"))
+    assert jobs == []
+
+
+def test_s3_2_bad_signature_schedules_no_job(client, jobs):
+    raw = json.dumps(load_webhook("image_message.json")).encode()
+    client.post("/webhook", content=raw, headers={"X-Hub-Signature-256": sign(b"other")})
+    assert jobs == []

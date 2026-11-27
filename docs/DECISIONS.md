@@ -50,3 +50,7 @@ If Render restarts or wakes from sleep, the in-memory dedupe is empty, and a Met
 
 ## 2026-11-26: Photos sent as documents are treated as images (§3.3, §9)
 Why: users often send car photos "as a file" to keep quality. Rejecting them would be a confusing failure for a valid photo.
+
+## 2026-11-27: System-user token with 60-day expiry, not "Never" (§3, §11)
+Why: the project only needs to run until about January 2027. A 60-day token (expires ~2027-01-26) switches itself off after that, so no live credential is left behind. Temp tokens from API Setup were rejected: they now last only ~1-2h.
+If the project runs longer: generate a new token on the same system user and update `WA_TOKEN` in `.env` and in the host's secret settings.

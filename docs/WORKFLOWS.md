@@ -6,7 +6,7 @@
    - macOS/Linux: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`
 2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` on Windows, `cp` elsewhere), fill in values. `.env` is gitignored, never commit it.
 3. Meta: create app, add WhatsApp product, note `phone_number_id`, add test recipients (own number first, then HR with a heads-up about the code).
-4. Create a system user, generate a permanent token with `whatsapp_business_messaging` and `whatsapp_business_management`. Do this on day one.
+4. Create a system user, generate a system-user token (60-day expiry, see DECISIONS.md) with `whatsapp_business_messaging` and `whatsapp_business_management`. Do this on day one.
 5. Set a billing alert in Gemini as a backstop. Real cap is in code (§8.4).
 6. `uvicorn app.main:app --reload --port 8000`, `ngrok http 8000`, set webhook URL + verify token in the Meta dashboard, subscribe to `messages`.
 
@@ -14,8 +14,8 @@
 ### Stage 1: WhatsApp round trip
 - [x] GET verify passes in the Meta dashboard
 - [x] Signature check rejects a tampered body (unit tests)
-- [ ] Send a photo, get the same photo back
-- [ ] Sending the same event twice produces one reply (dedupe)
+- [x] Send a photo, get the same photo back (live, ~4.6s)
+- [x] Sending the same event twice produces one reply (dedupe, unit tests)
 - [x] Status events are ignored (unit tests)
 
 ### Stage 2: AI pipeline

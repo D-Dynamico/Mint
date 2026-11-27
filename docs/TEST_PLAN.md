@@ -35,3 +35,4 @@ Break it on purpose, the suite must fail:
 - Drop the disclaimer from the caption
 - Remove the `finally` lock release (an exception must not leave the user locked out)
 - Skip the aspect-ratio check in §6.2
+- Re-enable INFO logging for `httpx` (it logs signed media URLs, §11)

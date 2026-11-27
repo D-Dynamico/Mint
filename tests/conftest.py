@@ -29,6 +29,26 @@ def settings() -> Settings:
     )
 
 
+@pytest.fixture(autouse=True)
+def jobs(monkeypatch):
+    """Record scheduled background jobs instead of running them (no network).
+
+    Also resets the in-memory dedupe between tests (§8.1).
+    """
+    from app import worker
+    from app.guards import dedupe
+
+    dedupe.clear()
+    calls = []
+
+    async def fake_handle(msg, settings, client=None):
+        calls.append(msg)
+
+    monkeypatch.setattr(worker, "handle_message", fake_handle)
+    yield calls
+    dedupe.clear()
+
+
 @pytest.fixture
 def client(settings):
     app.dependency_overrides[get_settings] = lambda: settings

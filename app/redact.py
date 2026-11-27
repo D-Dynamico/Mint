@@ -18,6 +18,11 @@ class StripQueryFilter(logging.Filter):
 
 
 def install_log_redaction() -> None:
+    # httpx logs every request URL at INFO, including signed media download
+    # URLs (§3.3). Keep only its warnings and errors.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+
     access = logging.getLogger("uvicorn.access")
     if not any(isinstance(f, StripQueryFilter) for f in access.filters):
         access.addFilter(StripQueryFilter())

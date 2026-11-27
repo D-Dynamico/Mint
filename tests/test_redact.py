@@ -21,3 +21,8 @@ def test_s11_access_log_drops_verify_token():
     msg = record.getMessage()
     assert "SECRET" not in msg and "verify_token" not in msg
     assert '"GET /webhook HTTP/1.1" 200' in msg
+
+
+def test_s11_httpx_request_urls_not_logged():
+    import app.main  # noqa: F401  installs redaction on import
+    assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
