@@ -61,6 +61,7 @@ async def run_one(name: str, gemini: Gemini, settings, out: Path) -> bool:
                 "out_size": size(a.output[0]),
                 "mime": a.output[1],
                 "ssim": v.similarity.score,
+                "edge": v.similarity.edge_score,
                 "similarity": v.similarity.reason,
                 "passed": v.passed,
                 "failed": list(v.failed),
@@ -68,8 +69,9 @@ async def run_one(name: str, gemini: Gemini, settings, out: Path) -> bool:
             }
         record["attempts"].append(row)
         ssim = f"{row['ssim']:.3f}" if row.get("ssim") is not None else "-"
-        status = "no image" if not row["image"] else ("PASS" if row["passed"] else "fail " + ",".join(row["failed"]))
-        print(f"{name:16} try {a.number}  {a.seconds:5.1f}s  ssim {ssim}  out {row.get('out_size', '-')}  {status}")
+        edge = f"{row['edge']:.3f}" if row.get("edge") is not None else "-"
+        status = "no image" if not row["image"] else ("PASS" if row["passed"] else f"fail {row['similarity']} " + ",".join(row["failed"]))
+        print(f"{name:22} try {a.number}  {a.seconds:5.1f}s  ssim {ssim}  edge {edge}  {status}")
 
     if preview.image is not None:
         (out / f"{stem}_preview.jpg").write_bytes(compose.compose(photo, preview.image))

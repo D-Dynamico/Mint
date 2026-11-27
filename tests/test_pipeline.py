@@ -116,7 +116,7 @@ def test_s6_3_two_failures_send_refusal_never_the_image(on):
 
 def test_s6_3_no_image_twice_counts_as_two_failed_attempts(on):
     wa, fake = run(on, inspection(), no_image_response(), no_image_response())
-    assert wa.texts()[-1] == replies.NOT_CONFIDENT
+    assert wa.texts()[-1] == replies.NO_EDIT  # the model refused, not a verification failure
     assert guards.spend.used("edit") == 2 and guards.spend.used("vision") == 1
 
 
@@ -211,3 +211,8 @@ def test_s8_3_rate_limit_blocks_before_download(on):
 def test_s11_pipeline_off_means_echo_and_no_model_calls(settings):
     wa, fake = run(settings)  # pipeline_enabled defaults to False
     assert fake.calls == [] and wa.calls[-1] == ("image", "UP1", replies.ECHO_CAPTION)
+
+
+def test_s6_3_no_image_then_failed_check_is_not_confident(on):
+    wa, _ = run(on, inspection(), no_image_response(), EDIT_OK, judge(same_colour=False))
+    assert wa.texts()[-1] == replies.NOT_CONFIDENT

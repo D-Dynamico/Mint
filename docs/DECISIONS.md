@@ -122,3 +122,18 @@ Caching for repeated photos: deferred (user decision). Exact-hash only if built;
 - Inspection: clean_car -> no_damage (no edit call), faded_headlights -> fixable (yellowed headlight). All 12 fixtures give the expected verdict.
 - faded_headlights, 2 runs: both verified on the first try (ssim 0.878, 0.829). Haze removed, paint/frame/background intact. Lamp internals are necessarily invented (hidden by the haze); one run added a faint person reflection inside the lens (borderline, reads as a natural reflection).
 - Manually reviewed first attempts on the final prompt (edit v3): 8 of 9 same car (the 9th, an invented wheel, is now caught by the edge check). Every preview the current verifier would send was manually good. Gate passes (>= 7/10).
+
+## 2026-11-27: Flat tyres are fixable (§4, §5, §6.1)
+Live test: a photo of a car with a punctured tyre was rejected as too_severe ("major damage, see a body shop"), because anything outside the fix list counted as severe. Wrong for a flat tyre, which used-car listings see often and which is a quick fix. User decision: fix it in the preview.
+- Fix list adds "flat tyre (deflated or punctured, still on the rim)". A torn, shredded or off-rim tyre and a bent wheel stay too_severe.
+- Judge: an inflated tyre (and the car sitting level again) is the allowed repair when on the fix list; the rim must be identical.
+- All 12 fixtures still give the same verdicts. No flat-tyre fixture yet: needed to check the edit and the judge on it.
+Also: the SDK's own http logger (httpx2) and google_genai INFO lines are now silenced like httpx (§11).
+
+## 2026-11-28: "Clear photo bar too high" was really the refusal copy (§4, §6.3, §9)
+User reported the quality bar felt too high on web photos. Findings:
+- The §4 usable check never fired live: all 8 live inspections were fixable (plus 1 flat tyre, before tyres were fixable).
+- 3 of 7 live photos ended in the §6.3 refusal, whose copy said "Try a clearer, well-lit photo", so it read as a photo-quality bar. Causes were §6.2 framing fails (ssim 0.70-0.73 below min, others edge), i.e. the edit model reframing/redrawing.
+- Low quality is not the cause: 400px / JPEG q35 copies scored like the originals (0.83-0.90). Odd aspect ratios (padding path, first live run) passed at 0.885-0.890.
+- Web photos hit a model refusal: IMAGE_RECITATION (no image) on the watermarked forum dent photo. Own photos won't.
+Changes: refusal copy no longer blames the photo; new NO_EDIT reply when every attempt returned no image (mentions web photos); the attempt log now records which §6.2 check failed and the edge score. SIMILARITY_MIN not lowered: no evidence yet that the live fails were good edits. Revisit with the new log lines.

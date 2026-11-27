@@ -20,8 +20,10 @@ class StripQueryFilter(logging.Filter):
 def install_log_redaction() -> None:
     # httpx logs every request URL at INFO, including signed media download
     # URLs (§3.3). Keep only its warnings and errors.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("httpcore").setLevel(logging.WARNING)
+    # The Gemini SDK uses its own copy, httpx2, plus chatty google_genai INFO
+    # lines (seen in the live log 2026-11-27). Same rule: request lines stay out.
+    for name in ("httpx", "httpcore", "httpx2", "httpcore2", "google_genai"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     access = logging.getLogger("uvicorn.access")
     if not any(isinstance(f, StripQueryFilter) for f in access.filters):

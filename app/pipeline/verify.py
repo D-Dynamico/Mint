@@ -157,7 +157,7 @@ Step 2, fill the fields from that list. Every difference that is not one of the 
 - same_make_model: same make, model, trim and body style.
 - same_shape: every panel line, door edge, wheel arch, bumper and the roof line is in the same place with the same shape. A door that ends differently, or a wheel arch that moved or appeared, is false. Repairing an allowed dent restores the panel's original smooth surface: that is an allowed repair, NOT a shape change.
 - same_colour: same paint colour, exact shade and finish (gloss, matte, metallic). Cleaner or shinier paint is fine; a different shade is not.
-- same_wheels: same wheel design, size, colour and position. Cleaner is fine. null if no wheel is visible in image 1.
+- same_wheels: same wheel (rim) design, size, colour and position. Cleaner is fine. If a flat tyre is on the fix list, the tyre being inflated is the allowed repair, and the car sitting level again at that corner is part of it; the rim must still be identical. null if no wheel is visible in image 1.
 - same_plate: same plate text and position, and no plate added. null if no plate is visible in either image.
 - same_angle: same camera angle, framing and crop. Anything newly visible at an edge of the frame (part of a wheel, more of the car, more background) is false.
 - same_background: same background, surroundings, lighting direction and time of day.

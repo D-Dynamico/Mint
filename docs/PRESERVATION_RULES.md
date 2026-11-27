@@ -3,7 +3,7 @@
 The core product rule: fix damage, preserve identity. When in doubt, refuse honestly rather than fabricate.
 
 ## What to fix
-Scratches, swirl marks, small and medium dents, scuffed or cracked bumper paint, dirt and mud, water spots, faded or yellowed headlights, oxidised paint, dull trim, dirty wheels (clean, never replace).
+Scratches, swirl marks, small and medium dents, scuffed or cracked bumper paint, dirt and mud, water spots, faded or yellowed headlights, oxidised paint, dull trim, dirty wheels (clean, never replace), flat or deflated tyres still on the rim (inflate, same tyre and rim).
 
 ## What must never change
 - Make, model, trim, body style
@@ -20,7 +20,7 @@ is_car: bool
 view: "exterior" | "interior" | "partial" | "unclear"
 usable: bool           # sharp and lit enough to see the damage; a close-up of the damaged area counts
 issues: [ {type, location, severity: "minor"|"moderate"|"severe"} ]
-too_severe: bool       # structural/crash damage, torn or missing panels, loose bumper, broken lights or glass, airbags, burnt, crushed. ANY damage outside the fix list counts
+too_severe: bool       # structural/crash damage, torn or missing panels, loose bumper, broken lights or glass, torn/shredded/off-rim tyre, bent wheel, airbags, burnt, crushed. ANY damage outside the fix list counts
 reason: str            # one line, user-facing if we stop
 car_identity: {make_guess, colour, body_style, plate_visible: bool}
 ```
@@ -54,7 +54,7 @@ The judge is a Gemini model grading an image made by a Gemini model, so it may g
 Overall pass = judge pass AND similarity pass.
 
 ## §6.3 Retry
-At most one retry, with the stricter prompt. Second failure: send "I couldn't make a preview I'm confident keeps your car exactly as it is. Try a clearer, well-lit photo of the outside of the car." Never send a failed output.
+At most one retry, with the stricter prompt. Second failure: send "I couldn't make a preview I'm confident keeps your car exactly as it is, so I didn't send one. You can try again, or send another photo of the damage." If every attempt returned no image, send the §9 "model wouldn't edit" reply instead. Never send a failed output.
 
 ## §9 Edge cases (reply copy, keep short)
 | Case | Reply |
@@ -68,7 +68,7 @@ At most one retry, with the stricter prompt. Second failure: send "I couldn't ma
 | Non-image message (text, sticker, video, audio, location, non-image document) | "Send me a photo of your car and I'll show you how it could look after refurbishment." |
 | Photo sent as a document (`type: document`, `mime_type` image/jpeg or image/png) | Treat exactly like an image message. Not an edge case for the user. |
 | Unsupported image format (e.g. HEIC, animated webp) or larger than 10 MB | "I couldn't read that photo. Send it as a normal JPEG or PNG photo." No paid calls. |
-| Edit model returns no image (safety block, text-only reply) | Counts as a failed attempt, follows §6.3 (one retry, then the honest refusal). |
+| Edit model returns no image (safety block, text-only reply, IMAGE_RECITATION on web photos) | Counts as a failed attempt, follows §6.3 (one retry). If both attempts gave no image: "The image model wouldn't edit this photo. Photos taken from the internet are sometimes blocked, one you took yourself works best." |
 | Media download fails, Gemini error or timeout (60s per call) | "Something went wrong on my side, please send the photo again in a minute." Log the error, release the lock. A failed paid call still counts toward the cap. |
 | Cap reached / paused | "Previews are paused for now, please try again later." |
 | Over the per-user rate limit (§8.3) | "You've sent a lot of photos this hour. Please try again a bit later." No download, no paid calls. |

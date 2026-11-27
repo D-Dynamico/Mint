@@ -55,10 +55,12 @@ async def generate(photo: bytes, inspection: Inspection, gemini: Gemini, setting
             continue
         result = await verify(photo, out[0], out[1], inspection, gemini, settings)
         preview.attempts.append(Attempt(n, out, result, time.monotonic() - t0))
+        sim = result.similarity
         log.info(
-            "edit %d: %s ssim=%s failed=%s",
-            n, "pass" if result.passed else "fail",
-            f"{result.similarity.score:.3f}" if result.similarity.score is not None else "-",
+            "edit %d: %s sim=%s ssim=%s edge=%s failed=%s",
+            n, "pass" if result.passed else "fail", sim.reason,
+            f"{sim.score:.3f}" if sim.score is not None else "-",
+            f"{sim.edge_score:.3f}" if sim.edge_score is not None else "-",
             ",".join(result.failed) or "-",
         )  # fmt: skip
         if result.passed:

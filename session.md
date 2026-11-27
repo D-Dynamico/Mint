@@ -6,7 +6,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Stage 1 DONE (WhatsApp round trip, live). Stage 2 in progress
 - Done in Stage 2: spend cap + kill switch (§8.4), Gemini gateway `app/pipeline/gemini.py` (only SDK user, charge() before each call, SDK retries off), inspection (§4) + §9 decision, shared copy in `app/replies.py`, `scripts/inspect_fixtures.py`, image prep `app/pipeline/images.py`, §6.2 similarity check + §6.1 judge + verify() in `app/pipeline/verify.py` (SSIM placeholder 0.75; judge pass computed by us, similarity first so a framing fail costs nothing), §5 edit prompt + ratio framing `app/pipeline/edit.py` (pads off-ratio photos, crops back), §8.2 lock + §8.3 rate limit, §7 compose, full worker pipeline behind PIPELINE_ENABLED (default false = echo). 252 tests
 - Models: vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image (DECISIONS.md). Key is FREE tier: only fixtures go to Gemini, users stay on the echo
-- Billing WORKS (2026-11-27). First paid edit run: prompt v2 3/3 verified, see DECISIONS.md. PIPELINE_ENABLED still false
+- LIVE since 2026-11-27 23:40: PIPELINE_ENABLED=true in .env, paid key, server on laptop + ngrok
 
 ## Inspection prompt results (10 fixtures, all valid JSON, all verdicts correct after v3)
 - v1: close-ups (dent, scratches) refused as "partial" -> rule fixed, close-ups accepted
@@ -22,9 +22,10 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Dent is the hard case: model often redraws the rear door/wheel or skips the dent. Now caught, but costs retries/refusals
 
 ## Next
-1. Optional fixture: one more cosmetic mix (clean_car + faded_headlights added, all 12 verdicts right, gate passed)
-2. PIPELINE_ENABLED=true + restart server, live WhatsApp test (paid key, ~5-8 cents per photo)
-3. Stage 4: deploy (Render), README
+1. Watch live logs: `sim=` reason + `edge=` per attempt. If good edits fail on SIMILARITY_MIN/edge, retune (need the photo as a fixture)
+2. Add fixtures/cars/flat_tyre.jpg, run edit_fixtures + calibrate on it (flat tyres now fixable, unverified)
+3. Optional fixture: one more cosmetic mix (clean_car + faded_headlights added, all 12 verdicts right, gate passed)
+4. Stage 4: deploy (Render), README
 
 ## Blockers
 - None. Paid key now: user photos may go to Gemini once PIPELINE_ENABLED=true

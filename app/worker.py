@@ -117,7 +117,9 @@ async def _run_pipeline(msg: InboundMessage, settings: Settings, client: WhatsAp
 
     preview = await generate(photo, inspection, gemini, settings)
     if preview.image is None:
-        await client.send_text(msg.wa_id, replies.NOT_CONFIDENT)  # §6.3: never send a failed output
+        no_image = all(a.output is None for a in preview.attempts)
+        # §6.3: never send a failed output. Say which kind of failure it was.
+        await client.send_text(msg.wa_id, replies.NO_EDIT if no_image else replies.NOT_CONFIDENT)
         log.info("no confident preview for %s in %.1fs", who, time.monotonic() - t0)
         return
     image = composer.compose(photo, preview.image)

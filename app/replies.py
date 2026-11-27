@@ -19,9 +19,16 @@ NO_DAMAGE = "Your car already looks in good shape, I didn't find anything to fix
 ONE_AT_A_TIME = "One photo at a time, working on your first one."
 RATE_LIMITED = "You've sent a lot of photos this hour. Please try again a bit later."
 WORKING = "Got it, working on your preview (~30 sec)."
+# §6.3. Not "try a clearer photo": live failures were the edit model reframing
+# or redrawing the car, not photo quality (DECISIONS.md 2026-11-28).
 NOT_CONFIDENT = (
-    "I couldn't make a preview I'm confident keeps your car exactly as it is. "
-    "Try a clearer, well-lit photo of the outside of the car."
+    "I couldn't make a preview I'm confident keeps your car exactly as it is, so I didn't send one. "
+    "You can try again, or send another photo of the damage."
+)
+# §9: every attempt came back without an image. Seen: IMAGE_RECITATION on a photo from the web.
+NO_EDIT = (
+    "The image model wouldn't edit this photo. Photos taken from the internet are sometimes blocked, "
+    "one you took yourself works best."
 )
 DISCLAIMER = "This is an AI preview, not a guaranteed repair result."
 

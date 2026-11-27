@@ -2,7 +2,9 @@
 
 import logging
 
-from app.redact import StripQueryFilter, mask_phone
+import pytest
+
+from app.redact import StripQueryFilter, install_log_redaction, mask_phone
 
 
 def test_s11_mask_phone_keeps_last_4():
@@ -26,3 +28,9 @@ def test_s11_access_log_drops_verify_token():
 def test_s11_httpx_request_urls_not_logged():
     import app.main  # noqa: F401  installs redaction on import
     assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
+
+
+@pytest.mark.parametrize("name", ["httpx", "httpcore", "httpx2", "google_genai"])
+def test_s11_sdk_http_loggers_quiet(name):
+    install_log_redaction()
+    assert not logging.getLogger(name).isEnabledFor(logging.INFO)
