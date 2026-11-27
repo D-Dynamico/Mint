@@ -216,3 +216,22 @@ def test_s11_pipeline_off_means_echo_and_no_model_calls(settings):
 def test_s6_3_no_image_then_failed_check_is_not_confident(on):
     wa, _ = run(on, inspection(), no_image_response(), EDIT_OK, judge(same_colour=False))
     assert wa.texts()[-1] == replies.NOT_CONFIDENT
+
+
+def test_s6_3_refusal_saves_debug_copy_only_when_enabled(on, monkeypatch, tmp_path):
+    from app import debug_store
+
+    monkeypatch.setattr(debug_store, "ROOT", tmp_path)
+    run(on, inspection(), EDIT_OK, judge(same_colour=False), EDIT_OK, judge(same_colour=False))
+    assert list(tmp_path.iterdir()) == []  # off by default
+    s = on.model_copy(update={"debug_save_failed": True})
+    run(s, inspection(), EDIT_OK, judge(same_colour=False), EDIT_OK, judge(same_colour=False))
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_s6_judge_reason_logged_masked(on, caplog):
+    import logging
+
+    with caplog.at_level(logging.INFO, logger="mint.preview"):
+        run(on, inspection(), EDIT_OK, judge(same_plate=False, new_artifacts=["plate KA01XY9876 added"]), EDIT_OK, judge())
+    assert "judge: plate *** added" in caplog.text and "KA01XY9876" not in caplog.text

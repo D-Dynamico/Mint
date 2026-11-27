@@ -143,3 +143,8 @@ Changes: refusal copy no longer blames the photo; new NO_EDIT reply when every a
 - Dockerfile for the HF Space backup: python:3.12.10-slim, non-root uid 1000, port 7860, only app/ + requirements in the image (.dockerignore keeps .env, out/, fixtures out).
 - Memory: ~108 MB after start, ~120 MB after a full prepare + SSIM + compose on the 10 MB fixture. Fits Render free (512 MB).
 - Gallery not built yet: fixture photos are from the web (rights unclear, dent has a forum watermark). Needs own photos or explicit OK before going public.
+
+## 2026-11-28: Debug aids for live refusals (§6, §11)
+- The attempt log now includes the judge's reasons on a failed check (new_artifacts, else differences), one line, max 300 chars. Model text can quote a number plate, so any word with 3+ digits is masked (`app/textsafe.py`).
+- DEBUG_SAVE_FAILED (default false): on a §6.3 refusal, saves the prepared original (metadata already stripped), each attempt and a summary to out/failed/ (gitignored). No phone number or message ID in names or JSON. Folders older than 7 days are deleted on each save. A warning is logged at startup while on. Testing only, while the developer is the only user: never on a deployed instance, and off while HR tests.
+Why: live refusals could not be explained (outputs weren't kept, the log said only "framing"). Retuning thresholds needs evidence that good edits are being blocked.

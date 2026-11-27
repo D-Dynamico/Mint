@@ -22,6 +22,7 @@ from app.pipeline.gemini import Gemini
 from app.pipeline.images import UnreadableImage, prepare
 from app.pipeline.inspect import decide, inspect
 from app.pipeline.preview import generate
+from app.debug_store import save_failed
 from app.redact import mask_phone
 from app.whatsapp.client import MediaTooLarge, WhatsAppClient
 from app.whatsapp.events import InboundMessage
@@ -117,6 +118,7 @@ async def _run_pipeline(msg: InboundMessage, settings: Settings, client: WhatsAp
 
     preview = await generate(photo, inspection, gemini, settings)
     if preview.image is None:
+        save_failed(photo, inspection, preview, settings)  # no-op unless DEBUG_SAVE_FAILED
         no_image = all(a.output is None for a in preview.attempts)
         # §6.3: never send a failed output. Say which kind of failure it was.
         await client.send_text(msg.wa_id, replies.NO_EDIT if no_image else replies.NOT_CONFIDENT)

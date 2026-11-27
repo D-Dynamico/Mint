@@ -15,6 +15,7 @@ from app.pipeline.edit import edit
 from app.pipeline.gemini import Gemini
 from app.pipeline.inspect import Inspection
 from app.pipeline.verify import Verification, verify
+from app.textsafe import mask_numbers
 
 log = logging.getLogger("mint.preview")
 
@@ -63,6 +64,10 @@ async def generate(photo: bytes, inspection: Inspection, gemini: Gemini, setting
             f"{sim.edge_score:.3f}" if sim.edge_score is not None else "-",
             ",".join(result.failed) or "-",
         )  # fmt: skip
+        if result.judgement is not None and not result.passed:
+            j = result.judgement
+            reasons = "; ".join(j.new_artifacts) or "; ".join(j.differences)
+            log.info("edit %d judge: %s", n, mask_numbers(" ".join(reasons.split()))[:300])
         if result.passed:
             break
         hints = result.retry_hints

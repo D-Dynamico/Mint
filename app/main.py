@@ -14,6 +14,7 @@ from fastapi.responses import PlainTextResponse
 
 from app import worker
 from app.config import Settings, get_settings
+from app.debug_store import warn_if_enabled
 from app.guards import dedupe
 from app.redact import install_log_redaction, mask_phone
 from app.whatsapp.events import extract_messages
@@ -22,6 +23,7 @@ from app.whatsapp.signature import verify_signature
 log = logging.getLogger("mint")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 install_log_redaction()  # §11: no verify token in access logs
+warn_if_enabled(get_settings())  # loud while DEBUG_SAVE_FAILED stores user photos
 
 app = FastAPI(title="Mint refurb-preview bot")
 

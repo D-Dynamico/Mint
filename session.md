@@ -22,10 +22,10 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Dent is the hard case: model often redraws the rear door/wheel or skips the dent. Now caught, but costs retries/refusals
 
 ## Next
-1. Watch live logs: `sim=` reason + `edge=` per attempt. If good edits fail on SIMILARITY_MIN/edge, retune (need the photo as a fixture)
+1. Watch live logs: `sim=`, `edge=` and `judge:` lines per attempt. DEBUG_SAVE_FAILED=true (own testing only, NOT while HR tests) keeps refused photos in out/failed/ for 7 days. If good edits fail on SIMILARITY_MIN/edge, retune (need the photo as a fixture)
 2. Add fixtures/cars/flat_tyre.jpg, run edit_fixtures + calibrate on it (flat tyres now fixable, unverified)
 3. Optional fixture: one more cosmetic mix (clean_car + faded_headlights added, all 12 verdicts right, gate passed)
-4. Stage 4: deploy (Render), README
+4. Stage 4: README + render.yaml + Dockerfile done. Left: deploy on Render (user's account, after HR test), /health ping, move webhook, gallery (needs own photos)
 
 ## Blockers
 - None. Paid key now: user photos may go to Gemini once PIPELINE_ENABLED=true
