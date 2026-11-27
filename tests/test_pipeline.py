@@ -236,3 +236,12 @@ def test_s6_judge_reason_logged_masked(on, caplog):
     with caplog.at_level(logging.INFO, logger="mint.preview"):
         run(on, inspection(), EDIT_OK, judge(same_plate=False, new_artifacts=["plate KA01XY9876 added"]), EDIT_OK, judge())
     assert "judge: plate *** added" in caplog.text and "KA01XY9876" not in caplog.text
+
+
+def test_s4_inspection_detail_logged_masked(on, caplog):
+    import logging
+
+    with caplog.at_level(logging.INFO, logger="mint.worker"):
+        run(on, inspection(too_severe=True, reason="Bumper torn off, plate MH12AB1234 hanging"))
+    assert "inspect detail:" in caplog.text and "severe=True" in caplog.text
+    assert "Bumper torn off" in caplog.text and "MH12AB1234" not in caplog.text

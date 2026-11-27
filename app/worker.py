@@ -24,6 +24,7 @@ from app.pipeline.inspect import decide, inspect
 from app.pipeline.preview import generate
 from app.debug_store import save_failed
 from app.redact import mask_phone
+from app.textsafe import mask_numbers
 from app.whatsapp.client import MediaTooLarge, WhatsAppClient
 from app.whatsapp.events import InboundMessage
 
@@ -112,6 +113,12 @@ async def _run_pipeline(msg: InboundMessage, settings: Settings, client: WhatsAp
     inspection = await inspect(photo, "image/jpeg", gemini)
     verdict = decide(inspection)
     log.info("inspect %s: %s (%.1fs)", who, verdict.code, time.monotonic() - t0)
+    issues = ", ".join(f"{i.type}@{i.location}({i.severity})" for i in inspection.issues) or "-"
+    log.info(
+        "inspect detail: view=%s usable=%s severe=%s issues=%s reason=%s",
+        inspection.view, inspection.usable, inspection.too_severe,
+        mask_numbers(issues)[:200], mask_numbers(" ".join(inspection.reason.split()))[:200],
+    )  # fmt: skip
     if not verdict.proceed:
         await client.send_text(msg.wa_id, verdict.reply)
         return
