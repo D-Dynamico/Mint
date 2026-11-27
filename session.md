@@ -8,15 +8,16 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Models: vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image (DECISIONS.md). Key is FREE tier: only fixtures go to Gemini, users stay on the echo
 - Billing blocked by Google fraud check (user retrying / support). Edits need billing
 
-## Inspection prompt results (8 fixtures, all valid JSON, all verdicts correct after v3)
+## Inspection prompt results (10 fixtures, all valid JSON, all verdicts correct after v3)
 - v1: close-ups (dent, scratches) refused as "partial" -> rule fixed, close-ups accepted
 - v2: broken headlight + torn bumper called fixable (no matching issue type) -> any damage outside fix list = too_severe
 - v3: pitch-dark night shot called "no damage" -> must see the paint to judge, else unusable
-- Current: dent/scratches/muddy fixable; all_mix/damaged_headlight too_severe; blurry/car_night unusable; cat not_car
-- Not yet run twice for stability (quality gate wants 2 runs)
+- Current: dent/scratches/muddy fixable; all_mix/crushed/damaged_headlight too_severe; blurry/car_night unusable; cat not_car; interiror interior
+- Same verdicts on 2 consecutive runs for the first 8 (stability looks fine)
+- 10 MB crushed.jpg timed out (60s) until photos were shrunk first: `app/pipeline/images.prepare()` (EXIF rotate, max 1600px, JPEG, metadata stripped). Gateway now also wraps SDK network errors as GeminiError
 
 ## Next
-1. Fixtures still missing: interior, clean well-lit car (no damage), faded/yellowed headlights (cosmetic), one more cosmetic mix. all_mix is really an edge_severe case
+1. Fixtures still missing: clean well-lit car (no damage), faded/yellowed headlights (cosmetic), one more cosmetic mix. all_mix is really an edge_severe case
 2. Deterministic similarity check (§6.2): no AI, needs Pillow + scikit-image
 3. Edit step (§5) prompt builder + stand-in until billing works
 4. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo

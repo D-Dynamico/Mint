@@ -16,6 +16,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.pipeline.gemini import Gemini, GeminiError
+from app.pipeline.images import UnreadableImage, prepare
 from app.pipeline.inspect import decide, inspect
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,8 +37,9 @@ async def main() -> int:
     for p in photos:
         t0 = time.monotonic()
         try:
-            result = await inspect(p.read_bytes(), MIME[p.suffix.lower()], gemini)
-        except GeminiError as e:
+            image, mime = prepare(p.read_bytes())  # rotate, shrink, strip metadata
+            result = await inspect(image, mime, gemini)
+        except (GeminiError, UnreadableImage) as e:
             failures += 1
             print(f"{p.name:28} {'INVALID':12} {time.monotonic() - t0:5.1f}  {e}")
             continue

@@ -111,3 +111,23 @@ def test_s8_4_sdk_retries_disabled(settings):
     opts = g._client._api_client._http_options
     assert opts.retry_options.attempts == 1
     assert opts.timeout == 60_000
+
+
+def test_s9_sdk_network_timeout_becomes_gemini_error(settings):
+    # Live run 2026-11-27: the SDK raised httpx2.ReadTimeout, which escaped the gateway.
+    class ReadTimeout(Exception):
+        pass
+
+    fake = FakeGenai(ReadTimeout("read timed out"))
+    with pytest.raises(GeminiError, match="timeout"):
+        run(Gemini(settings, client=fake).vision_json([(b"img", "image/jpeg")], "p", Small))
+    assert guards.spend.used("vision") == 1
+
+
+def test_s9_other_network_error_becomes_gemini_error(settings):
+    class ConnectError(Exception):
+        pass
+
+    fake = FakeGenai(ConnectError("refused"))
+    with pytest.raises(GeminiError, match="ConnectError"):
+        run(Gemini(settings, client=fake).edit_image(b"img", "image/jpeg", "fix"))

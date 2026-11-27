@@ -94,6 +94,9 @@ class Gemini:
             raise GeminiError(f"{model}: timeout") from None
         except errors.APIError as e:
             raise GeminiError(f"{model}: API error {e.code} {getattr(e, 'status', '')}".strip()) from None
+        except Exception as e:  # noqa: BLE001 - network errors from the SDK's HTTP stack (e.g. ReadTimeout)
+            name = type(e).__name__
+            raise GeminiError(f"{model}: {'timeout' if 'Timeout' in name else name}") from None
 
 
 def _finish_reason(response: types.GenerateContentResponse) -> str:
