@@ -379,7 +379,7 @@
       }
     },
     "edge_fail": false,
-    "known_limit": false
+    "known_limit": true
   },
   {
     "edited": "scratish_dent_sd2.jpg",
@@ -497,6 +497,79 @@
         "make_guess": "Mercedes-Benz",
         "colour": "black",
         "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": true
+  },
+  {
+    "edited": "dirty_dirty1.jpg",
+    "original": "dirty.jpeg",
+    "manual": "pass",
+    "note": "dust removed, same car, framing, wheels and background; blocked live by the unblurred edge check (re-drawn cobblestone texture)",
+    "pipeline_ssim": 0.772,
+    "inspection": {
+      "is_car": true,
+      "view": "exterior",
+      "usable": true,
+      "issues": [
+        {
+          "type": "mud",
+          "location": "entire body",
+          "severity": "severe"
+        },
+        {
+          "type": "dirty wheels",
+          "location": "front wheel, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "dirty wheels",
+          "location": "rear wheel, left side",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The car is heavily covered in dried mud and dirt across the entire exterior and wheels.",
+      "car_identity": {
+        "make_guess": "Suzuki",
+        "colour": "dark blue",
+        "body_style": "SUV",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": false
+  },
+  {
+    "edited": "dirty_dirty3.jpg",
+    "original": "dirty.jpeg",
+    "manual": "pass",
+    "note": "dust removed, wheels cleaned, everything else unchanged",
+    "pipeline_ssim": 0.758,
+    "inspection": {
+      "is_car": true,
+      "view": "exterior",
+      "usable": true,
+      "issues": [
+        {
+          "type": "mud",
+          "location": "entire body",
+          "severity": "severe"
+        },
+        {
+          "type": "dirt",
+          "location": "wheels",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The car is heavily covered in mud and dirt.",
+      "car_identity": {
+        "make_guess": "Suzuki",
+        "colour": "dark blue",
+        "body_style": "SUV",
         "plate_visible": false
       }
     },

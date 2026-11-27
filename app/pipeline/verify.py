@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel
 from skimage.metrics import structural_similarity
 
@@ -24,6 +24,7 @@ from app.pipeline.inspect import Inspection
 ASPECT_TOLERANCE = 0.02  # §6.2: more than 2% off means framing or crop changed
 COMPARE_SIDE = 256  # §6.2: compare at 256px grayscale
 EDGE_FRACTION = 0.12  # width of each border strip for the edge check
+EDGE_BLUR = 2  # px at 256: compare structure, not re-drawn texture (cobblestones, leaves)
 
 Reason = Literal["ok", "aspect_ratio", "below_min", "unchanged", "edge_changed", "unreadable"]
 
@@ -40,9 +41,11 @@ def _edge_min(a: np.ndarray, b: np.ndarray) -> float:
     """Lowest SSIM over the four border strips.
 
     Quality gate 2026-11-27: every "same car redrawn" failure put new content
-    at a frame edge (a wheel the original didn't show), which barely moves the
-    whole-image score but drops that strip to 0.68-0.76. Good edits kept every
-    strip >= 0.87.
+    at a frame edge (a wheel the original didn't show). Measured on images
+    blurred by EDGE_BLUR: the edit model re-draws fine texture at the edges
+    (cobblestones, leaves) even when nothing changed, which sank a good edit
+    to 0.68 unblurred (live 2026-11-28). Blurred: failures 0.74-0.82, every
+    good edit >= 0.86.
     """
     h, w = a.shape
     kh, kw = max(7, int(h * EDGE_FRACTION)), max(7, int(w * EDGE_FRACTION))
@@ -56,9 +59,11 @@ def _open(data: bytes) -> Image.Image:
     return img.convert("L")
 
 
-def _small(img: Image.Image) -> np.ndarray:
+def _small(img: Image.Image, blur: float = 0) -> np.ndarray:
     img = img.copy()
     img.thumbnail((COMPARE_SIDE, COMPARE_SIDE), Image.Resampling.LANCZOS)
+    if blur:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
     return np.asarray(img)
 
 
@@ -85,7 +90,7 @@ def similarity(
 
     small_a, small_b = _small(a), _small(b)
     score = float(structural_similarity(small_a, small_b, data_range=255))
-    edge = _edge_min(small_a, small_b)
+    edge = _edge_min(_small(a, EDGE_BLUR), _small(b, EDGE_BLUR))
     if score < minimum:
         return Similarity(False, "below_min", score, edge)
     if maximum is not None and score >= maximum:

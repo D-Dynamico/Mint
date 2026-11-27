@@ -50,9 +50,9 @@ class Settings(BaseSettings):
     # Above this the edit changed (almost) nothing: real edits scored 0.81-0.95,
     # a re-saved original >= 0.995 (DECISIONS.md 2026-11-27).
     similarity_max: float = Field(default=0.98, gt=0, le=1)
-    # Lowest allowed SSIM of any 12% border strip: redrawn-car failures scored
-    # 0.68-0.76 there, good edits >= 0.87 (DECISIONS.md 2026-11-27).
-    edge_similarity_min: float = Field(default=0.82, gt=0, lt=1)
+    # Lowest allowed SSIM of any 12% border strip, on 2px-blurred images:
+    # redrawn-car failures 0.74-0.82, good edits >= 0.86 (DECISIONS.md 2026-11-28).
+    edge_similarity_min: float = Field(default=0.84, gt=0, lt=1)
 
     @property
     def graph_base_url(self) -> str:

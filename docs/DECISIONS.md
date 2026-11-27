@@ -178,3 +178,9 @@ User asked about conversation: "try again" and getting just the refined image. D
 - Last prepared photo + inspection + verified edit kept per user in memory for 15 min, never on disk. A new photo replaces it. Stop verdicts (not a car, too severe...) are not kept.
 - Try again: edit + verify on the kept photo, no new inspection (saves a vision call), through the same lock, rate limit (counts as a job) and kill switch. Still max 2 edits per run.
 - Just the after photo: no paid calls; full edit resolution with an "AI preview" label in the corner plus the disclaimer, so a standalone image can't pass as a photo of a repaired car.
+
+## 2026-11-28: Edge check compares structure, not texture: 2px blur, threshold 0.84 (§6.2)
+Live: a dusty SUV (fixtures/cars/dirty.jpeg) was refused twice on the edge check (0.675). Reviewed by eye: a good edit, same car, framing and background. Cause: the edit model re-draws fine texture at the frame edges (cobblestones, leaves) even when nothing changes; the unblurred bottom strip scored 0.71, below the invented-wheel failures.
+Measured on 18 labelled edits: with a 2px Gaussian blur at 256px the invented-wheel failures score 0.74-0.82 and every good edit 0.86+ (dusty SUV 0.89-0.91). Raw scores had no clean gap. EDGE_SIMILARITY_MIN 0.82 -> 0.84 on blurred strips. Calibration: all 3 edge failures still caught, both dusty-SUV edits pass.
+The per-item repair check caught a real half-repair on this photo (wheels left dirty); the retry cleaned them.
+scratish_dent_sd1/sd4 (half-repaired second door) tagged known_limit, matching the decision above.
