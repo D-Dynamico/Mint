@@ -109,7 +109,8 @@ def test_s6_3_judge_fail_retries_once_with_stricter_prompt(on):
 
 def test_s6_3_two_failures_send_refusal_never_the_image(on):
     wa, fake = run(on, inspection(), EDIT_OK, judge(same_colour=False), EDIT_OK, judge(same_colour=False))
-    assert wa.texts()[-1] == replies.NOT_CONFIDENT
+    assert wa.texts()[-1] == replies.not_confident(["same_colour"])
+    assert "changed the paint colour" in wa.texts()[-1]
     assert not any(c[0] in ("image", "upload") for c in wa.calls)
     assert guards.spend.used("edit") == 2  # max 2 edit calls per photo
 
@@ -123,7 +124,7 @@ def test_s6_3_no_image_twice_counts_as_two_failed_attempts(on):
 def test_s6_2_framing_fail_retries_and_skips_judge(on):
     bad = image_response(mirrored(PHOTO), "image/jpeg")
     wa, fake = run(on, inspection(), bad, bad)
-    assert wa.texts()[-1] == replies.NOT_CONFIDENT
+    assert "framing" in wa.texts()[-1] and replies.FRAMING_TIP in wa.texts()[-1]
     assert guards.spend.used("vision") == 1  # only the inspection, no judge calls
     assert RETRY_HINTS["framing"] in edit_prompts(fake)[1]
 
@@ -215,7 +216,7 @@ def test_s11_pipeline_off_means_echo_and_no_model_calls(settings):
 
 def test_s6_3_no_image_then_failed_check_is_not_confident(on):
     wa, _ = run(on, inspection(), no_image_response(), EDIT_OK, judge(same_colour=False))
-    assert wa.texts()[-1] == replies.NOT_CONFIDENT
+    assert wa.texts()[-1] == replies.not_confident(["same_colour"])
 
 
 def test_s6_3_refusal_saves_debug_copy_only_when_enabled(on, monkeypatch, tmp_path):

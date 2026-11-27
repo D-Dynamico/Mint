@@ -36,6 +36,36 @@ ECHO_CAPTION = "Test mode: here is your photo back. Refurb previews are coming s
 
 ALL = [v for k, v in dict(globals()).items() if k.isupper() and isinstance(v, str)]
 
+# §6.3 specific refusal: say what went wrong in plain words. Keys are the
+# verify failure keys (app/pipeline/verify.RETRY_HINTS). Order = priority.
+FAILURE_REASONS = {
+    "framing": "kept changing the framing of your photo",
+    "same_angle": "kept changing the camera angle",
+    "same_shape": "changed the shape of the car",
+    "same_make_model": "changed the car itself",
+    "same_colour": "changed the paint colour",
+    "same_wheels": "changed the wheels",
+    "same_plate": "changed or added a number plate",
+    "same_background": "changed the background",
+    "new_artifacts": "added things that aren't on your car",
+    "repairs_done": "didn't fully repair the damage",
+    "unchanged": "didn't visibly repair the damage",
+    "judge_invalid": "couldn't be checked properly",
+}
+FRAMING_TIP = "A photo taken straight on, with the damaged area well inside the frame, usually works better."
+DEFAULT_TIP = "You can try again, or send another photo of the damage."
+NOT_CONFIDENT_SPECIFIC = "I couldn't make a preview I trust, so I didn't send one: the AI {reason}. {tip}"
+ALL += [*FAILURE_REASONS.values(), FRAMING_TIP, DEFAULT_TIP, NOT_CONFIDENT_SPECIFIC]
+
+
+def not_confident(failed: list[str] | tuple[str, ...]) -> str:
+    """§6.3 refusal naming the main reason (from the last attempt). Falls back to the generic copy."""
+    key = next((k for k in FAILURE_REASONS if k in failed), None)
+    if key is None:
+        return NOT_CONFIDENT
+    tip = FRAMING_TIP if key in ("framing", "same_angle") else DEFAULT_TIP
+    return NOT_CONFIDENT_SPECIFIC.format(reason=FAILURE_REASONS[key], tip=tip)
+
 
 def clean_model_text(text: str, limit: int = 120) -> str:
     """Make model-written text safe to show a user: one line, no em dashes, capped."""
