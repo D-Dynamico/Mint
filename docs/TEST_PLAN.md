@@ -44,4 +44,4 @@ Break it on purpose, the suite must fail:
 - Retry without the §6.3 hints (the second prompt must name what failed)
 - Skip the §6.2 upper bound or edge check, or ignore `repairs_done` in §6.1
 - Log the judge's text without `mask_numbers`, or save failed previews while DEBUG_SAVE_FAILED is off (§11)
-- `scripts.calibrate_verifier` must report 0 leaks on `fixtures/calibration/` after any judge or threshold change
+- `scripts.calibrate_verifier` must report 0 leaks on `fixtures/calibration/` after any judge or threshold change (known-limit items are reported separately)

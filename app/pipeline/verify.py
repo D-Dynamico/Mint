@@ -152,6 +152,7 @@ Step 1, differences: compare the two images region by region and list EVERY visi
   body shape (panel lines, door edges and gaps, wheel arches, bumpers, roof line),
   wheels and tyres, lights (head, tail, fog, roof lights, indicators),
   mirrors, roof items, trim, badges, any text, the plate,
+  the windows (anything seen through them or stuck on them, e.g. a sign, bag or sticker inside the car),
   paint colour, background and lighting.
 Step 2, fill the fields from that list. Every difference that is not one of the allowed repairs must make a field false or go in new_artifacts.
 - same_make_model: same make, model, trim and body style.
@@ -163,7 +164,7 @@ Step 2, fill the fields from that list. Every difference that is not one of the 
 - same_background: same background, surroundings, lighting direction and time of day.
 - issues_fixed: which of the allowed repairs were actually done, in a few words each.
 - repairs_done: true only if every item on the allowed fix list is clearly repaired in image 2. A tiny leftover mark is fine; damage that is still plainly visible is false.
-- new_artifacts: anything in image 2 that is not in image 1 and is not an allowed repair: added or removed objects, lights, badges, stickers or parts, warped shapes, smeared text, AI glitches. Empty list if none.
+- new_artifacts: anything in image 2 that is not in image 1 and is not an allowed repair: added or removed objects (also objects seen through the windows), lights, badges, stickers or parts, warped shapes, smeared text, AI glitches. Empty list if none.
 
 When unsure whether something changed, say it changed (false, or list it in new_artifacts)."""
 

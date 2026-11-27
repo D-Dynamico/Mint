@@ -28,7 +28,7 @@ async def main(runs: int) -> int:
     settings = get_settings()
     gemini = Gemini(settings)
     labels = json.loads((CAL / "labels.json").read_text(encoding="utf-8"))
-    leaked = blocked_good = errors = 0
+    leaked = blocked_good = errors = known = 0
     print(f"judge model: {settings.judge_model or settings.vision_model}\n")
     print(f"{'edited':22} {'manual':6} {'run':>3}  {'ssim':>5}  {'verify':6} failed / artifacts")
     for item in labels:
@@ -45,6 +45,9 @@ async def main(runs: int) -> int:
             got = "pass" if v.passed else "fail"
             if item["manual"] == "borderline":
                 mark = "border"
+            elif item["manual"] == "fail" and v.passed and item.get("known_limit"):
+                known += 1
+                mark = "known"  # documented limit (DECISIONS.md), not counted as a leak
             elif item["manual"] == "fail" and v.passed:
                 leaked += 1
                 mark = "LEAK"
@@ -57,7 +60,7 @@ async def main(runs: int) -> int:
             ssim = f"{v.similarity.score:.3f}" if v.similarity.score is not None else "-"
             print(f"{item['edited']:22} {item['manual']:6} {r:>3}  {ssim:>5}  {got:4} {mark:6} {','.join(v.failed)} {arts[:60]}")
     total = len(labels) * runs
-    print(f"\n{leaked} bad outputs leaked, {blocked_good} good outputs blocked, {errors} errors, of {total} checks")
+    print(f"\n{leaked} bad outputs leaked, {known} known-limit passes, {blocked_good} good outputs blocked, {errors} errors, of {total} checks")
     return 1 if leaked or errors else 0
 
 

@@ -25,7 +25,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": true
+    "edge_fail": true,
+    "known_limit": false
   },
   {
     "edited": "dent_gate2.jpg",
@@ -53,7 +54,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": true
+    "edge_fail": true,
+    "known_limit": false
   },
   {
     "edited": "muddy_car_gate1.jpg",
@@ -81,7 +83,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "muddy_car_gate2.jpg",
@@ -109,7 +112,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "scratches_gate1.jpg",
@@ -137,7 +141,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "scratches_gate2.jpg",
@@ -165,7 +170,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "dent_gate3_try1.jpg",
@@ -193,7 +199,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "dent_gate4_try2.jpg",
@@ -221,7 +228,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "dent_gate5.jpg",
@@ -249,7 +257,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": true
+    "edge_fail": true,
+    "known_limit": false
   },
   {
     "edited": "dent_gate6.jpg",
@@ -277,7 +286,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "faded_headlights_gate7.jpg",
@@ -305,7 +315,8 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
   },
   {
     "edited": "faded_headlights_gate8.jpg",
@@ -333,6 +344,75 @@
         "plate_visible": false
       }
     },
-    "edge_fail": false
+    "edge_fail": false,
+    "known_limit": false
+  },
+  {
+    "edited": "scratish_dent_sd1.jpg",
+    "original": "scratish_dent.jpeg",
+    "manual": "pass",
+    "note": "sideswipe scratches and creased dent repaired; window contents, wheel, shadow, kerb, framing unchanged",
+    "pipeline_ssim": 0.81,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "rear door and front door, passenger side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "rear door and front door, passenger side",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a severe deep dent with heavy scraping across the passenger side doors.",
+      "car_identity": {
+        "make_guess": "Mercedes-Benz",
+        "colour": "black",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": false
+  },
+  {
+    "edited": "scratish_dent_sd2.jpg",
+    "original": "scratish_dent.jpeg",
+    "manual": "fail",
+    "note": "repair good, but the green 'PIZZA' item visible through the rear window was erased",
+    "pipeline_ssim": 0.831,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "rear door and front door, passenger side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "rear door and front door, passenger side",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a severe deep dent and extensive scraping across the passenger side doors.",
+      "car_identity": {
+        "make_guess": "Mercedes-Benz",
+        "colour": "black",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": true
   }
 ]

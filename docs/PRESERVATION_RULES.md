@@ -3,7 +3,7 @@
 The core product rule: fix damage, preserve identity. When in doubt, refuse honestly rather than fabricate.
 
 ## What to fix
-Scratches, swirl marks, small and medium dents, scuffed or cracked bumper paint, dirt and mud, water spots, faded or yellowed headlights, oxidised paint, dull trim, dirty wheels (clean, never replace), flat or deflated tyres still on the rim (inflate, same tyre and rim).
+Scratches, swirl marks, dents (any size, as long as the panel is still in place and in shape: severity is not structure), scuffed or cracked bumper paint, dirt and mud, water spots, faded or yellowed headlights, oxidised paint, dull trim, dirty wheels (clean, never replace), flat or deflated tyres still on the rim (inflate, same tyre and rim).
 
 ## What must never change
 - Make, model, trim, body style

@@ -32,7 +32,7 @@ from app.pipeline.preview import generate
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures" / "cars"
 OUT = ROOT / "out" / "edit"
-DEFAULT = ["dent.jpg", "scratches.jpg", "muddy_car.jpg", "faded_headlights.jpg"]  # verdict "fixable" in the inspection run
+DEFAULT = ["dent.jpg", "scratches.jpg", "muddy_car.jpg", "faded_headlights.jpg", "scratish_dent.jpeg"]  # verdict "fixable" in the inspection run
 
 
 def size(data: bytes) -> tuple[int, int]:
