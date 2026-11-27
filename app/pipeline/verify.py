@@ -182,6 +182,7 @@ Step 2, fill the fields from that list. Every difference that is not one of the 
 - issues_fixed: which of the allowed repairs were actually done, in a few words each.
 - repairs: one entry for EACH numbered item of the fix list, item = its number. For each, look at that exact panel in image 2 (also when it is near the edge of the frame). damage_still_visible = true if that damage can still be plainly seen there. A tiny leftover mark is fine.
 - new_artifacts: anything in image 2 that is not in image 1 and is not an allowed repair: added or removed objects (also objects seen through the windows), lights, badges, stickers or parts, warped shapes, smeared text, AI glitches. Empty list if none.
+  Cleaning counts as one repair: if dirt, mud or dust is on the fix list, removing dirt anywhere on the car (glass, roof, trim, wheels, tyres) and loose leaves or debris lying on the car is part of that repair, NOT an artifact. Removing or adding a PART (antenna, mirror, roof rail, badge, wiper) is always an artifact.
 
 When unsure whether something changed, say it changed (false, or list it in new_artifacts)."""
 

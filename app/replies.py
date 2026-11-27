@@ -3,6 +3,10 @@
 Single source so tests can check every string against the copy rules.
 """
 
+import re
+
+from app.textsafe import mask_numbers
+
 NOT_IMAGE = "Send me a photo of your car and I'll show you how it could look after refurbishment."
 UNREADABLE = "I couldn't read that photo. Send it as a normal JPEG or PNG photo."
 ERROR = "Something went wrong on my side, please send the photo again in a minute."
@@ -82,17 +86,52 @@ FAILURE_REASONS = {
 }
 FRAMING_TIP = "A photo taken straight on, with the damaged area well inside the frame, usually works better."
 DEFAULT_TIP = "You can try again, or send another photo of the damage."
-NOT_CONFIDENT_SPECIFIC = "I couldn't make a preview I trust, so I didn't send one: the AI {reason}. {tip}"
+NOT_CONFIDENT_SPECIFIC = "I couldn't make a preview I trust, so I didn't send one. The AI {reason}. {tip}"
 ALL += [*FAILURE_REASONS.values(), FRAMING_TIP, DEFAULT_TIP, NOT_CONFIDENT_SPECIFIC]
 
 
-def not_confident(failed: list[str] | tuple[str, ...]) -> str:
-    """§6.3 refusal naming the main reason (from the last attempt). Falls back to the generic copy."""
+def not_confident(
+    failed: list[str] | tuple[str, ...], artifacts: list[str] | None = None, unrepaired: list[str] | None = None
+) -> str:
+    """§6.3 refusal naming the main reason of the last attempt, in the judge's own words when it gave some.
+
+    `artifacts`: the judge's new_artifacts. `unrepaired`: fix-list items it saw still damaged
+    (e.g. "dirt on the front wheel"). Model text is cleaned and masked first. Falls back to
+    the fixed reason, then to the generic copy.
+    """
     key = next((k for k in FAILURE_REASONS if k in failed), None)
     if key is None:
         return NOT_CONFIDENT
     tip = FRAMING_TIP if key in ("framing", "same_angle") else DEFAULT_TIP
-    return NOT_CONFIDENT_SPECIFIC.format(reason=FAILURE_REASONS[key], tip=tip)
+    reason = FAILURE_REASONS[key]
+    if key == "new_artifacts" and artifacts:
+        found = _model_list(artifacts)
+        if found:
+            reason = f"changed things it shouldn't have: {found}"
+    elif key == "repairs_done" and unrepaired:
+        found = _model_list(unrepaired)
+        if found:
+            reason = f"didn't fully repair the {found}"
+    return NOT_CONFIDENT_SPECIFIC.format(reason=reason, tip=tip)
+
+
+# Judge wording that reads oddly to a car owner.
+_JARGON = re.compile(
+    r"\b(without authori[sz]ation|not (specified|listed|requested) (in|on) (the )?fix list|"
+    r"not in the fix list|unauthori[sz]ed|unrequested|unprompted|unspecified)\b",
+    re.IGNORECASE,
+)
+
+
+def _model_list(items: list[str], limit: int = 2) -> str:
+    """Up to `limit` model-written items as one short, safe clause."""
+    cleaned = []
+    for item in items[:limit]:
+        text = mask_numbers(clean_model_text(_JARGON.sub("", item), 70))
+        text = " ".join(text.split()).strip(" ,;:")
+        if text:
+            cleaned.append(text[0].lower() + text[1:])
+    return ", ".join(cleaned)
 
 
 def clean_model_text(text: str, limit: int = 120) -> str:

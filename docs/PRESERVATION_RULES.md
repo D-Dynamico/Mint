@@ -54,7 +54,7 @@ The judge is a Gemini model grading an image made by a Gemini model, so it may g
 Overall pass = judge pass AND similarity pass.
 
 ## §6.3 Retry
-At most one retry, with the stricter prompt. Second failure: send the refusal naming the main reason from the last attempt (`replies.not_confident`), e.g. "I couldn't make a preview I trust, so I didn't send one: the AI kept changing the framing of your photo. A photo taken straight on, with the damaged area well inside the frame, usually works better." Generic fallback: "I couldn't make a preview I'm confident keeps your car exactly as it is, so I didn't send one. You can try again, or send another photo of the damage." If every attempt returned no image, send the §9 "model wouldn't edit" reply instead. Never send a failed output.
+At most one retry, with the stricter prompt. Second failure: send the refusal naming the main reason from the last attempt, in the judge's own words when it gave some (`replies.not_confident`: its new_artifacts, or the fix items still damaged), e.g. "I couldn't make a preview I trust, so I didn't send one: the AI kept changing the framing of your photo. A photo taken straight on, with the damaged area well inside the frame, usually works better." Generic fallback: "I couldn't make a preview I'm confident keeps your car exactly as it is, so I didn't send one. You can try again, or send another photo of the damage." If every attempt returned no image, send the §9 "model wouldn't edit" reply instead. Never send a failed output.
 
 ## §9 Edge cases (reply copy, keep short)
 | Case | Reply |

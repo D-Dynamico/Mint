@@ -178,8 +178,7 @@ async def _generate_and_reply(
         save_failed(photo, inspection, preview, settings)  # no-op unless DEBUG_SAVE_FAILED
         no_image = all(a.output is None for a in preview.attempts)
         # §6.3: never send a failed output. Say which kind of failure it was.
-        last_failed = next((a.verification.failed for a in reversed(preview.attempts) if a.verification), ())
-        text = replies.NO_EDIT if no_image else replies.not_confident(last_failed)
+        text = replies.NO_EDIT if no_image else _refusal(preview, inspection)
         await _with_buttons(client, wa_id, text, [replies.BTN_RETRY])
         log.info("no confident preview for %s in %.1fs", who, time.monotonic() - t0)
         return
@@ -188,6 +187,20 @@ async def _generate_and_reply(
     await _with_buttons(client, wa_id, composer.caption(inspection), [replies.BTN_RETRY, replies.BTN_AFTER], media_id)
     recent.set_after(wa_id, preview.image)
     log.info("preview sent to %s after %d edit(s) in %.1fs", who, len(preview.attempts), time.monotonic() - t0)
+
+
+def _refusal(preview, inspection: Inspection) -> str:
+    """§6.3 refusal from the last checked attempt, in the judge's own words where it gave some."""
+    last = next((a.verification for a in reversed(preview.attempts) if a.verification), None)
+    if last is None:
+        return replies.not_confident(())
+    j = last.judgement
+    artifacts = j.new_artifacts if j else None
+    unrepaired = None
+    if j:
+        still = {r.item for r in j.repairs if r.damage_still_visible}
+        unrepaired = [f"{i.type} on the {i.location}" for n, i in enumerate(inspection.issues, 1) if n in still]
+    return replies.not_confident(last.failed, artifacts, unrepaired)
 
 
 async def _with_buttons(
