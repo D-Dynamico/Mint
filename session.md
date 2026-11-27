@@ -9,7 +9,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Quality gate passed, verifier calibrated: `fixtures/calibration/` (12 labelled real edits), `scripts.calibrate_verifier --runs 3` must show 0 leaks
 - Thresholds: SIMILARITY_MIN 0.75, SIMILARITY_MAX 0.98, EDGE_SIMILARITY_MIN 0.82
 - Fixtures: 12 photos, all verdicts right. Fixable: dent, scratches, muddy_car, faded_headlights. Flat tyres now fixable but no fixture yet
-- Stage 4 prepared: README, render.yaml, Dockerfile (~120 MB RAM). Not deployed
+- Stage 4 DEPLOYED 2026-11-28: Render srv-dc4t63h5efls73al0i2g, https://mint-bot-tzj7.onrender.com (free, Singapore, branch stage2/inspection, autoDeploy off). Meta webhook moved there, verified
 
 ## Learned from live testing
 - 3 of 7 live photos refused: §6.2 fails (edit model reframing/redrawing), not photo quality. Refusal copy no longer says "try a clearer photo"
@@ -20,7 +20,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 ## Next
 1. Own test session with phone-camera photos. Optional DEBUG_SAVE_FAILED=true (saves refusals to out/failed/, 7 days) to review refusals by eye; retune thresholds only if good edits are blocked
 2. Save a flat-tyre photo as fixtures/cars/flat_tyre.jpg, run edit_fixtures + calibrate on it
-3. Deploy on Render (user logs in, pastes 5 secrets), /health ping every ~10 min, move Meta webhook to the Render URL
+3. Set up external /health ping every ~10 min (free plan sleeps after 15 min idle). Stop laptop server + ngrok. Send a real photo end to end
 4. Add HR as test recipient (they send the Meta code), warn them first. DEBUG_SAVE_FAILED must be off
 5. Gallery for README: needs own photos (fixture rights unclear)
 6. Optional: merge stage2/inspection into main; one more cosmetic-mix fixture
