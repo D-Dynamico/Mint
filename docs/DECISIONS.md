@@ -137,3 +137,9 @@ User reported the quality bar felt too high on web photos. Findings:
 - Low quality is not the cause: 400px / JPEG q35 copies scored like the originals (0.83-0.90). Odd aspect ratios (padding path, first live run) passed at 0.885-0.890.
 - Web photos hit a model refusal: IMAGE_RECITATION (no image) on the watermarked forum dent photo. Own photos won't.
 Changes: refusal copy no longer blames the photo; new NO_EDIT reply when every attempt returned no image (mentions web photos); the attempt log now records which §6.2 check failed and the edge score. SIMILARITY_MIN not lowered: no evidence yet that the live fails were good edits. Revisit with the new log lines.
+
+## 2026-11-28: Deploy config (Stage 4)
+- render.yaml: free plan, Singapore (closest to India), Python 3.12.10, no --reload, healthCheckPath /health, autoDeploy off (deploys are deliberate). Secrets `sync: false` (entered in the dashboard), model IDs and caps as plain config.
+- Dockerfile for the HF Space backup: python:3.12.10-slim, non-root uid 1000, port 7860, only app/ + requirements in the image (.dockerignore keeps .env, out/, fixtures out).
+- Memory: ~108 MB after start, ~120 MB after a full prepare + SSIM + compose on the 10 MB fixture. Fits Render free (512 MB).
+- Gallery not built yet: fixture photos are from the web (rights unclear, dent has a forum watermark). Needs own photos or explicit OK before going public.

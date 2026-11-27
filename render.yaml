@@ -1,0 +1,48 @@
+# Render Blueprint (WORKFLOWS.md Stage 4, DECISIONS.md "Hosting on Render free").
+# Secrets use `sync: false`: Render asks for them in the dashboard on first
+# deploy and never stores them in this file. Non-secret config is set here.
+services:
+  - type: web
+    name: mint-bot
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # No --reload in production. Render sets $PORT.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # WhatsApp Cloud API (§3): secrets, entered in the dashboard
+      - key: WA_TOKEN
+        sync: false
+      - key: WA_PHONE_NUMBER_ID
+        sync: false
+      - key: WA_APP_SECRET
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        sync: false
+      - key: GRAPH_API_VERSION
+        value: v25.0
+      # Gemini (§4, §5, §6.1): key is a secret, model IDs are config
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VISION_MODEL
+        value: gemini-3.5-flash-lite
+      - key: IMAGE_MODEL
+        value: gemini-3.1-flash-lite-image
+      - key: JUDGE_MODEL
+        value: gemini-3.8-flash
+      # Guards (§8). PIPELINE_ENABLED=true only on a paid Gemini key.
+      - key: GENERATION_ENABLED
+        value: "true"
+      - key: PIPELINE_ENABLED
+        value: "true"
+      - key: DAILY_EDIT_CAP
+        value: "60"
+      - key: DAILY_VISION_CAP
+        value: "300"
+      - key: USER_JOBS_PER_HOUR
+        value: "5"

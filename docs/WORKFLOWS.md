@@ -8,7 +8,9 @@
 3. Meta: create app, add WhatsApp product, note `phone_number_id`, add test recipients (own number first, then HR with a heads-up about the code).
 4. Create a system user, generate a system-user token (60-day expiry, see DECISIONS.md) with `whatsapp_business_messaging` and `whatsapp_business_management`. Do this on day one.
 5. Set a billing alert in Gemini as a backstop. Real cap is in code (§8.4).
-6. `uvicorn app.main:app --reload --port 8000`, `ngrok http 8000`, set webhook URL + verify token in the Meta dashboard, subscribe to `messages`.
+6. `uvicorn app.main:app --reload --port 8000`, `ngrok http 8000`, set webhook URL (ending in `/webhook`) + verify token in the Meta dashboard, subscribe to `messages`. On Windows, drop `--reload`: it hangs while ngrok holds a connection.
+7. Link the WhatsApp Business Account to the app, or messages never reach the webhook even though verify passed: `POST https://graph.facebook.com/<version>/<WABA_ID>/subscribed_apps` with the token. Check with a `GET` on the same URL.
+8. Paid Gemini key before `PIPELINE_ENABLED=true` (image models have no free tier; free-tier content may be used by Google).
 
 ## Build stages (exit criteria)
 ### Stage 1: WhatsApp round trip
@@ -40,7 +42,8 @@ Time-box prompt tuning (2-3 hours max). Verification catches what tuning misses.
 - [ ] HF Space backup builds (Dockerfile, port 7860, secrets in Space settings)
 - [ ] Webhook pointed at the deployed URL, ngrok gone
 - [ ] Message the bot yourself before sending details to HR
-- [ ] README: what it does, how verification works, setup, note that the first reply may take a few extra seconds
+- [x] README: what it does, how verification works, setup, note that the first reply may take a few extra seconds
+- [x] render.yaml + Dockerfile ready (app runs from env vars alone, ~120 MB RAM)
 - [ ] Gallery: 5-6 before/after pairs, including a couple where verification caught a bad output
 - [ ] Demo video (if required)
 

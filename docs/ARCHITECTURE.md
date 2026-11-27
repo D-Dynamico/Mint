@@ -17,7 +17,8 @@ app/
     verify.py       AI judge + similarity score (§6)
     compose.py      side-by-side before/after with Pillow (§7)
 tests/
-fixtures/cars/      4-5 fixed damaged-car photos + edge-case photos
+fixtures/cars/      fixed damaged-car photos + edge-case photos
+fixtures/calibration/  real edits with manual labels, for verifier calibration
 ```
 Keep `whatsapp/client.py` behind a small interface (`fetch_media`, `send_text`, `send_image`) so a Twilio adapter can drop in if the Meta route breaks. Don't build the adapter unless needed.
 

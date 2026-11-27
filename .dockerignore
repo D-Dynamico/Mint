@@ -1,0 +1,14 @@
+# Only app/ and requirements.txt go into the image (see Dockerfile).
+.env
+.env.*
+.venv/
+out/
+fixtures/
+tests/
+scripts/
+docs/
+.git/
+.claude/
+__pycache__/
+*.py[cod]
+.pytest_cache/
