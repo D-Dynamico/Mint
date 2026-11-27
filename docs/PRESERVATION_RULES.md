@@ -36,11 +36,11 @@ Stricter retry prompt (§6.3) adds the specific check that failed (e.g. "the whe
 ## §6.1 AI judge
 Gemini vision gets before + after, returns JSON:
 ```
-same_make_model: bool, same_colour: bool, same_wheels: bool,
+same_make_model: bool, same_colour: bool, same_wheels: bool | null,
 same_plate: bool | null, same_angle: bool, same_background: bool,
-issues_fixed: [str], new_artifacts: [str], pass: bool
+issues_fixed: [str], new_artifacts: [str]
 ```
-Pass only if every identity field is true (or null where not visible) and `new_artifacts` is empty.
+Pass only if every identity field is true (or null where not visible) and `new_artifacts` is empty. We compute pass from the fields; the model is not asked for an overall verdict. Similarity (§6.2) runs first and a fail there skips the judge call. Each failed field maps to a hint for the §6.3 stricter prompt.
 
 ## §6.2 Deterministic check
 The judge is a Gemini model grading an image made by a Gemini model, so it may go easy on its own output. This check matters most. Add a check that isn't an AI:

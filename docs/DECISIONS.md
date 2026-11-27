@@ -76,3 +76,9 @@ SSIM (scikit-image) rather than a perceptual hash: it scores structure locally, 
 - Framing changes: 8% shift 0.10-0.45, 10% zoom 0.10-0.39, mirror 0.11-0.31, different car 0.07
 0.75 sits in the gap. Placeholder only: real edits also shift colour and sharpness, so retune on real edit outputs once billing works (WORKFLOWS.md Stage 2).
 Rejected: perceptual hash (coarse 64-bit, a few bits per change, hard to tune), pixel MSE (punishes global colour shifts that are not identity changes).
+
+## 2026-11-27: Judge returns fields only, we compute pass; wheels nullable (§6.1)
+- No `pass` field in the judge schema: a model could say pass=true next to same_colour=false. Pass is computed from the fields (`judge_failures`).
+- same_wheels is nullable like same_plate: close-ups (now accepted, see above) often show no wheel, and forcing true/false invites a guess.
+- verify() runs similarity (§6.2) first: free, and a framing fail makes the judge call wasted money.
+- Invalid judge JSON is a verification fail (retry path), but timeouts and cap errors propagate to the worker as errors.

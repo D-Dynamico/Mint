@@ -36,4 +36,6 @@ Break it on purpose, the suite must fail:
 - Remove the `finally` lock release (an exception must not leave the user locked out)
 - Skip the aspect-ratio check in §6.2
 - Skip the `score < minimum` check in §6.2 (every framing change must still fail)
+- Ignore `new_artifacts`, or treat invalid judge JSON as a pass, in §6.1
+- Let verify() pass on the judge alone, skipping the §6.2 result
 - Re-enable INFO logging for `httpx` (it logs signed media URLs, §11)
