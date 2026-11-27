@@ -35,7 +35,7 @@ GOOD = {
     "same_angle": True,
     "same_background": True,
     "issues_fixed": ["scratch removed from rear left door"],
-    "repairs_done": True,
+    "repairs": [{"item": 1, "damage_still_visible": False}],
     "new_artifacts": [],
 }
 
@@ -177,5 +177,28 @@ def test_s6_2_unchanged_edit_fails_without_judge_call(settings, photo):
 
 def test_s6_1_repairs_not_done_fails_even_if_identity_all_true():
     # gate5: judge noted "dent was not repaired" but every identity field was true.
-    assert judge_failures(j(repairs_done=False)) == ["repairs_done"]
+    assert judge_failures(j(repairs=[{"item": 1, "damage_still_visible": True}]), 1) == ["repairs_done"]
     assert RETRY_HINTS["repairs_done"]
+
+
+def test_s6_1_second_panel_half_repaired_fails():
+    # Live: rear door repaired, front door still scratched, single yes/no passed it.
+    two = [{"item": 1, "damage_still_visible": False}, {"item": 2, "damage_still_visible": True}]
+    assert judge_failures(j(repairs=two), 2) == ["repairs_done"]
+
+
+def test_s6_1_missing_answer_for_an_item_fails():
+    assert judge_failures(j(repairs=[{"item": 1, "damage_still_visible": False}]), 2) == ["repairs_done"]
+
+
+def test_s6_1_all_items_repaired_passes():
+    two = [{"item": 1, "damage_still_visible": False}, {"item": 2, "damage_still_visible": False}]
+    assert judge_failures(j(repairs=two), 2) == []
+
+
+def test_s6_1_judge_prompt_numbers_fix_items():
+    insp = Inspection.model_validate({**INSPECTION, "issues": [
+        {"type": "dent", "location": "rear door, left side", "severity": "severe"},
+        {"type": "scratch", "location": "front door, left side", "severity": "severe"}]})
+    p = build_judge_prompt(insp)
+    assert "1. dent on rear door, left side" in p and "2. scratch on front door, left side" in p

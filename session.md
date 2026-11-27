@@ -15,6 +15,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - 3 of 7 live photos refused: §6.2 fails (edit model reframing/redrawing), not photo quality. Refusal copy no longer says "try a clearer photo"
 - Web photos can get IMAGE_RECITATION (model won't edit an image it recognises). Own photos work best; NO_EDIT reply covers it
 - Dent is the hard case (model redraws rear door/wheel or skips the dent): caught, costs retries
+- Known limit: a second panel can be sent lightly half-repaired; no AI check catches it (DECISIONS.md 2026-11-28). Idea: per-damage boxes + deterministic change check
 - Rate limit (5/hour) was hit during testing; raise USER_JOBS_PER_HOUR for test sessions
 
 ## Next
@@ -23,7 +24,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 3. Set up external /health ping every ~10 min (free plan sleeps after 15 min idle). Stop laptop server + ngrok. Send a real photo end to end
 4. Add HR as test recipient (they send the Meta code), warn them first. DEBUG_SAVE_FAILED must be off
 5. Gallery for README: needs own photos (fixture rights unclear)
-6. Optional: merge stage2/inspection into main; one more cosmetic-mix fixture
+6. Optional: one more cosmetic-mix fixture. Work on branches off main (main = Render)
 
 ## Blockers
 - None

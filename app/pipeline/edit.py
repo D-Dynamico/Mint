@@ -53,7 +53,10 @@ def build_prompt(inspection: Inspection, retry_hints: list[str] | None = None, p
         keep += "\n- there is no number plate visible in the photo: do not add one, and add no text anywhere"
     parts = [
         "Edit this photo of a car to show it professionally refurbished.",
-        f"Fix list (repair only these):\n{fixes}",
+        f"Fix list (repair only these, and repair every one of them completely):\n{fixes}",
+        # Live 2026-11-28: damage on two doors, only the worse door was repaired.
+        "Every item on the fix list must be fully repaired, including panels near the edge of the photo. "
+        "Do not leave any listed scratch or dent half done.",
         f"Must never change:\n{keep}\n- this is a {c.colour} {c.body_style}: keep exactly that colour and body style",
     ]
     if padded:

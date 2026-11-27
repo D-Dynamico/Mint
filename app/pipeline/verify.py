@@ -116,8 +116,19 @@ class Judgement(BaseModel):
     same_angle: bool
     same_background: bool
     issues_fixed: list[str]
-    repairs_done: bool
+    repairs: list["RepairCheck"]
     new_artifacts: list[str]
+
+
+class RepairCheck(BaseModel):
+    """One answer per numbered fix-list item. A single repairs_done yes/no let the
+    judge pass a second door that was only half repaired (live 2026-11-28)."""
+
+    item: int
+    damage_still_visible: bool
+
+
+Judgement.model_rebuild()
 
 
 IDENTITY_FIELDS = (
@@ -135,14 +146,15 @@ RETRY_HINTS = {
     "same_plate": "the number plate changed or was added, keep the original plate exactly, and if there was none do not add one",
     "same_angle": "the camera angle or crop changed, keep the exact original framing and show nothing outside it",
     "same_background": "the background changed, keep the original background exactly",
-    "repairs_done": "the listed damage was not repaired, actually repair every item on the fix list",
+    "repairs_done": "some listed damage was not repaired, repair every item on the fix list completely, on every panel it names",
     "new_artifacts": "new objects, lights or details appeared, add nothing that is not in the original",
     "judge_invalid": "keep everything except the listed repairs exactly as in the original",
 }
 
 JUDGE_PROMPT = """You check a car refurbishment preview. Image 1 is the ORIGINAL photo. Image 2 is the EDITED photo. Answer ONLY with JSON for the given schema.
 
-The edit was only allowed to fix: {fix_list}.
+The edit was only allowed to fix these numbered items:
+{fix_list}
 The original car (from an earlier inspection): {colour} {body_style}, make guess {make}, number plate {plate}.
 
 The whole point is that image 2 must be the SAME car in the SAME photo, with only the allowed repairs. Edited images often hide small changes, so look hard.
@@ -163,14 +175,14 @@ Step 2, fill the fields from that list. Every difference that is not one of the 
 - same_angle: same camera angle, framing and crop. Anything newly visible at an edge of the frame (part of a wheel, more of the car, more background) is false.
 - same_background: same background, surroundings, lighting direction and time of day.
 - issues_fixed: which of the allowed repairs were actually done, in a few words each.
-- repairs_done: true only if every item on the allowed fix list is clearly repaired in image 2. A tiny leftover mark is fine; damage that is still plainly visible is false.
+- repairs: one entry for EACH numbered item of the fix list, item = its number. For each, look at that exact panel in image 2 (also when it is near the edge of the frame). damage_still_visible = true if that damage can still be plainly seen there. A tiny leftover mark is fine.
 - new_artifacts: anything in image 2 that is not in image 1 and is not an allowed repair: added or removed objects (also objects seen through the windows), lights, badges, stickers or parts, warped shapes, smeared text, AI glitches. Empty list if none.
 
 When unsure whether something changed, say it changed (false, or list it in new_artifacts)."""
 
 
 def build_judge_prompt(inspection: Inspection) -> str:
-    fixes = "; ".join(f"{i.type} on {i.location}" for i in inspection.issues) or "nothing"
+    fixes = "\n".join(f"  {n}. {i.type} on {i.location}" for n, i in enumerate(inspection.issues, 1)) or "  (nothing)"
     c = inspection.car_identity
     return JUDGE_PROMPT.format(
         fix_list=fixes,
@@ -181,10 +193,12 @@ def build_judge_prompt(inspection: Inspection) -> str:
     )
 
 
-def judge_failures(j: Judgement) -> list[str]:
-    """§6.1: pass only if every identity field is true (or null), the repairs were done and new_artifacts is empty."""
+def judge_failures(j: Judgement, expected_items: int = 0) -> list[str]:
+    """§6.1: pass only if every identity field is true (or null), every fix-list item
+    is repaired (one answer per item, none missing) and new_artifacts is empty."""
     failed = [f for f in IDENTITY_FIELDS if getattr(j, f) is False]
-    if not j.repairs_done:  # gate5: judge wrote "dent was not repaired" yet every identity field was true
+    answered = {r.item for r in j.repairs}
+    if any(r.damage_still_visible for r in j.repairs) or not set(range(1, expected_items + 1)) <= answered:
         failed.append("repairs_done")
     if j.new_artifacts:
         failed.append("new_artifacts")
@@ -228,5 +242,5 @@ async def verify(
         j = await judge(original, edited, edited_mime, inspection, gemini)
     except ModelOutputInvalid:
         return Verification(False, ("judge_invalid",), sim)
-    failed = judge_failures(j)
+    failed = judge_failures(j, len(inspection.issues))
     return Verification(not failed, tuple(failed), sim, j)

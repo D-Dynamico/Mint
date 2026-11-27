@@ -156,3 +156,17 @@ Open: real photos fail on framing far more often than fixtures (4 of the last 5 
 ## 2026-11-28: Severity is not structure; window contents a known judge limit (§4, §6.1)
 Live photo (fixtures/cars/scratish_dent.jpeg, black sedan, sideswipe: heavy scratches + a long creased dent across the doors, panels intact) was too_severe 4/4: the model read "severe dent" as "structural". Prompt now says scratches, scraped paint and dents on a panel still in place and in shape are cosmetic at any severity; structural means crushed/folded, torn, missing or misaligned panels, or the broken items already listed. All 13 fixtures right on 2 runs (crushed, all_mix, damaged_headlight still too_severe; scratish_dent fixable).
 Edits on it: 2/2 verified, repairs look real. One of them erased a green "PIZZA" item visible through the rear window; the judge passed it on every run even with windows added to its checklist. Accepted as a known limit (the car itself is unchanged): labelled `known_limit` in fixtures/calibration and reported separately by scripts/calibrate_verifier.py. Calibration: 0 leaks on car identity, 1 known-limit pass.
+
+## 2026-11-28: Partial repairs on a second panel: better edits, known verifier limit (§4, §5, §6.1)
+Live: sideswipe photo, preview sent with the rear door repaired but the front door still scratched; the judge passed it.
+Shipped:
+- Inspection lists damage per panel ("rear door" and "front door" as separate issues, not one).
+- Edit prompt: every fix-list item must be fully repaired, including panels near the frame edge.
+- Judge answers per numbered fix item (`repairs: [{item, damage_still_visible}]`); a missing answer counts as not repaired.
+- Edit run on all 5 fixable fixtures after the change: 5/5 verified and manually good, the sideswipe photo with both doors repaired.
+Tried and rejected for catching light leftover scratches on a secondary panel (calibration items scratish_dent_sd1, _sd4, labelled fail):
+- Blanket "every panel repaired?" wording: still missed them, blocked more good edits.
+- Per-item answers: about neutral, still missed sd4 2/2. Kept for structure.
+- Re-inspecting the edited photo with the inspection model: found nothing on the bad ones, flagged good ones.
+- gemini-3.1-pro-preview as judge: 404 on the v1 API for this key.
+Known limit: a lightly half-repaired secondary panel can still be sent. Never a changed car. Next idea if it matters: inspection returns a box per damage, and a deterministic check measures how much each box changed.

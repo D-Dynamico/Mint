@@ -48,7 +48,7 @@ FAILURE_REASONS = {
     "same_plate": "changed or added a number plate",
     "same_background": "changed the background",
     "new_artifacts": "added things that aren't on your car",
-    "repairs_done": "didn't fully repair the damage",
+    "repairs_done": "didn't fully repair all of the damage",
     "unchanged": "didn't visibly repair the damage",
     "judge_invalid": "couldn't be checked properly",
 }

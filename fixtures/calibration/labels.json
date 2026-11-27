@@ -350,8 +350,8 @@
   {
     "edited": "scratish_dent_sd1.jpg",
     "original": "scratish_dent.jpeg",
-    "manual": "pass",
-    "note": "sideswipe scratches and creased dent repaired; window contents, wheel, shadow, kerb, framing unchanged",
+    "manual": "fail",
+    "note": "main door repaired, but scratches on the other (front) door still plainly visible: repair incomplete (user caught this live)",
     "pipeline_ssim": 0.81,
     "inspection": {
       "is_car": true,
@@ -414,5 +414,93 @@
     },
     "edge_fail": false,
     "known_limit": true
+  },
+  {
+    "edited": "scratish_dent_sd3.jpg",
+    "original": "scratish_dent.jpeg",
+    "manual": "pass",
+    "note": "both doors fully repaired, window sign kept; faint mirrored reflection of the sign on the lower door (natural-looking)",
+    "pipeline_ssim": 0.803,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "rear door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "rear door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "dent",
+          "location": "front door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "front door, left side",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "Severe dents and deep scratches span across the left side doors, which can be repaired by a professional body shop.",
+      "car_identity": {
+        "make_guess": "Mercedes-Benz",
+        "colour": "black",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": false
+  },
+  {
+    "edited": "scratish_dent_sd4.jpg",
+    "original": "scratish_dent.jpeg",
+    "manual": "fail",
+    "note": "rear door repaired, light scratches still visible on the front door near the handle: repair incomplete",
+    "pipeline_ssim": 0.857,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "rear door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "rear door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "dent",
+          "location": "front door, left side",
+          "severity": "severe"
+        },
+        {
+          "type": "scratch",
+          "location": "front door, left side",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "Severe dents and deep scratches span across the left side doors, which can be repaired by a professional body shop.",
+      "car_identity": {
+        "make_guess": "Mercedes-Benz",
+        "colour": "black",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false,
+    "known_limit": false
   }
 ]
