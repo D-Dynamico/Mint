@@ -38,4 +38,5 @@ Break it on purpose, the suite must fail:
 - Skip the `score < minimum` check in §6.2 (every framing change must still fail)
 - Ignore `new_artifacts`, or treat invalid judge JSON as a pass, in §6.1
 - Let verify() pass on the judge alone, skipping the §6.2 result
+- Skip padding or the crop-back in §5 framing (an off-ratio photo must come back in its own framing)
 - Re-enable INFO logging for `httpx` (it logs signed media URLs, §11)

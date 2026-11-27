@@ -39,6 +39,7 @@ Meta may deliver the same event more than once even when we reply fast. Dedupe (
 ## Gemini (vision + image edit)
 - Vision (§4, §6.1): request JSON output against a fixed schema, validate with pydantic. Invalid JSON counts as a failed check, never a pass.
 - Image edit (§5): model ID from `IMAGE_MODEL`. Check the current model name and per-image price in the Gemini docs before use.
+- Edit output ratio: `ImageConfig.aspect_ratio` accepts only "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9" (google-genai 3.6.1). We request the nearest; photos more than 2% off are padded to it and the padding is cropped off the result (`app/pipeline/edit.py`). Unverified until billing: whether the model honours the requested ratio exactly.
 
 ## Test setup facts
 - Meta test number: in development mode the bot can only message numbers added as test recipients (a small fixed number of them). Each recipient confirms with a code from Meta.

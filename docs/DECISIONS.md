@@ -82,3 +82,8 @@ Rejected: perceptual hash (coarse 64-bit, a few bits per change, hard to tune), 
 - same_wheels is nullable like same_plate: close-ups (now accepted, see above) often show no wheel, and forcing true/false invites a guess.
 - verify() runs similarity (§6.2) first: free, and a framing fail makes the judge call wasted money.
 - Invalid judge JSON is a verification fail (retry path), but timeouts and cap errors propagate to the worker as errors.
+
+## 2026-11-27: Pad off-ratio photos for the edit, crop the padding back off (§5, §6.2)
+The edit model only outputs 8 ratios (API.md). 9 of 10 fixtures are within 2% of one; car_night (974x1600) is 7.6% off 9:16, so its edit would always fail §6.2. Photos more than 2% off are padded with plain grey to the nearest ratio, the prompt says the border is padding, and the border is cropped off the result.
+Rejected: cropping the photo to the ratio (cuts off part of the user's car, maybe the damage), skipping the ratio request (model picks its own, unverified).
+Also: the gateway method is `edit_photo`, not `edit_image`, so the §8.4 boundary test can keep flagging the SDK's raw `models.edit_image()`.

@@ -4,7 +4,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 
 ## Now
 - Stage 1 DONE (WhatsApp round trip, live). Stage 2 in progress
-- Done in Stage 2: spend cap + kill switch (§8.4), Gemini gateway `app/pipeline/gemini.py` (only SDK user, charge() before each call, SDK retries off), inspection (§4) + §9 decision, shared copy in `app/replies.py`, `scripts/inspect_fixtures.py`, image prep `app/pipeline/images.py`, §6.2 similarity check + §6.1 judge + verify() in `app/pipeline/verify.py` (SSIM placeholder 0.75; judge pass computed by us, similarity first so a framing fail costs nothing). 203 tests
+- Done in Stage 2: spend cap + kill switch (§8.4), Gemini gateway `app/pipeline/gemini.py` (only SDK user, charge() before each call, SDK retries off), inspection (§4) + §9 decision, shared copy in `app/replies.py`, `scripts/inspect_fixtures.py`, image prep `app/pipeline/images.py`, §6.2 similarity check + §6.1 judge + verify() in `app/pipeline/verify.py` (SSIM placeholder 0.75; judge pass computed by us, similarity first so a framing fail costs nothing), §5 edit prompt + ratio framing `app/pipeline/edit.py` (pads off-ratio photos, crops back). 222 tests
 - Models: vision gemini-3.5-flash-lite, edit gemini-3.1-flash-lite-image (DECISIONS.md). Key is FREE tier: only fixtures go to Gemini, users stay on the echo
 - Billing blocked by Google fraud check (user retrying / support). Edits need billing
 
@@ -24,7 +24,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 
 ## Next
 1. Fixtures still missing: clean well-lit car (no damage), faded/yellowed headlights (cosmetic), one more cosmetic mix. all_mix is really an edge_severe case
-3. Edit step (§5) prompt builder + stand-in until billing works
+3. Worker pipeline: prepare -> inspect -> decide -> edit -> verify -> one stricter retry (§6.3) -> compose (§7). Behind a flag, users stay on echo until billing
 4. Per-user lock (§8.2) + rate limit (§8.3) before the pipeline replaces the echo
 5. Add HR as test recipient only once previews work
 

@@ -42,7 +42,7 @@ def test_s8_4_kill_switch_means_no_model_call(settings):
     fake = FakeGenai(image_response(b"x"))
     s = settings.model_copy(update={"generation_enabled": False})
     with pytest.raises(GenerationPaused):
-        run(Gemini(s, client=fake).edit_image(b"img", "image/jpeg", "fix"))
+        run(Gemini(s, client=fake).edit_photo(b"img", "image/jpeg", "fix"))
     assert fake.calls == []
 
 
@@ -84,7 +84,7 @@ def test_s9_timeout_raises_gemini_error(settings):
 
 def test_s5_edit_returns_image_bytes(settings):
     fake = FakeGenai(image_response(b"PNGDATA", "image/png"))
-    out = run(Gemini(settings, client=fake).edit_image(b"img", "image/jpeg", "fix", aspect_ratio="4:3"))
+    out = run(Gemini(settings, client=fake).edit_photo(b"img", "image/jpeg", "fix", aspect_ratio="4:3"))
     assert out == (b"PNGDATA", "image/png")
     assert guards.spend.used("edit") == 1
     call = fake.calls[0]
@@ -95,7 +95,7 @@ def test_s5_edit_returns_image_bytes(settings):
 
 def test_s9_edit_without_image_returns_none(settings):
     fake = FakeGenai(no_image_response())
-    assert run(Gemini(settings, client=fake).edit_image(b"img", "image/jpeg", "fix")) is None
+    assert run(Gemini(settings, client=fake).edit_photo(b"img", "image/jpeg", "fix")) is None
     assert guards.spend.used("edit") == 1  # still charged: the call was made
 
 
@@ -130,4 +130,4 @@ def test_s9_other_network_error_becomes_gemini_error(settings):
 
     fake = FakeGenai(ConnectError("refused"))
     with pytest.raises(GeminiError, match="ConnectError"):
-        run(Gemini(settings, client=fake).edit_image(b"img", "image/jpeg", "fix"))
+        run(Gemini(settings, client=fake).edit_photo(b"img", "image/jpeg", "fix"))

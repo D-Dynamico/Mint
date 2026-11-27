@@ -63,7 +63,7 @@ class Gemini:
         except ValidationError as e:
             raise ModelOutputInvalid(f"{schema.__name__}: {e.error_count()} validation errors") from None
 
-    async def edit_image(self, image: bytes, mime: str, prompt: str, aspect_ratio: str | None = None) -> tuple[bytes, str] | None:
+    async def edit_photo(self, image: bytes, mime: str, prompt: str, aspect_ratio: str | None = None) -> tuple[bytes, str] | None:
         """Photo + edit prompt in, edited photo out (§5). Charges one edit call.
 
         Returns None when the model replies without an image (safety block,
