@@ -100,3 +100,25 @@ Billing works. scripts/edit_fixtures.py on dent, scratches, muddy_car (gemini-3.
 - Ratio honoured: outputs 1200x896, 1264x848, 896x1200 for 4:3, 3:2, 3:4 inputs (all within 0.6%).
 - Manual check: all three are the same car, damage fixed, background intact. muddy_car came out dark grey vs inspected "black"; plausible under the mud, judge passed it. Watch colour on heavily dirty cars.
 - SSIM of real edits 0.78-0.95 vs >= 0.995 for a re-encoded original, so a "nothing repaired" upper bound is workable. SIMILARITY_MIN stays 0.75 until the quality gate's 2 runs x more fixtures.
+
+## 2026-11-27: Quality gate, verifier calibration, judge model gemini-3.8-flash (§5, §6)
+Gate runs (2 per fixable fixture, manual same-car check: colour, wheels, plate, angle, background, damage fixed, looks real):
+- gate1/2 (edit v2, judge v1 on 3.5-flash-lite): 3/6 same car. 3 bad outputs (rear door redrawn into a wheel arch with an invented wheel x2, red light added to the roof) ALL passed verification. Gate failed, verifier leaked.
+- gate3/4 (edit v3 adds body-shape, frame and lights to the preserve list): fewer redrawn cars, but the judge then blocked good dent repairs as "shape changed".
+- gate5/6 (judge on gemini-3.8-flash): 5/6 verified; manual review found 1 leak (dent not repaired + invented wheel, judge noted "not repaired" but passed it).
+Verifier fixes, measured on fixtures/calibration (real edits with manual labels, 3 judge runs each):
+- Judge v1 on 3.5-flash-lite: 5 of 6 bad checks leaked.
+- Judge v2 (lists `differences` first, adds same_shape): 0 leaks on the first 6, but small wording changes swung it to 2 leaks / 6 false blocks. The lite model is the limit.
+- gemini-3.5-flash: good, but not on the pricing page, so not used.
+- gemini-3.8-flash: 0 leaks. Price $0.75 in / $3.75 out per 1M through 2026-12-31, then $1.50 / $7.50. ~$0.01-0.015 per judge call, up to 2 per photo.
+- Edge check (§6.2, deterministic): every redrawn-car output dropped a border strip to 0.68-0.76 SSIM; good edits kept all strips >= 0.87. EDGE_SIMILARITY_MIN=0.82. Risk: damage right at the frame edge could fail a good repair; fails safe (retry, then honest refusal).
+- `repairs_done` field: catches "nothing visibly repaired" that the judge noticed but the old pass rule ignored.
+- SIMILARITY_MAX=0.98 (nothing repaired): real edits 0.81-0.96, re-saved original >= 0.995.
+- SIMILARITY_MIN stays 0.75: good real edits 0.81-0.96 (heavy mud cleaning lowest), synthetic framing changes <= 0.45.
+Final calibration: 0 of 30 checks leaked. Strict blocks: a tiny leftover scratch mark (repairs_done) and a smudged watermark; both cost a retry, never a wrong preview.
+Caching for repeated photos: deferred (user decision). Exact-hash only if built; perceptual matching rejected (could serve another photo's preview).
+
+## 2026-11-27: New fixtures clean_car and faded_headlights (§4, §5, §9)
+- Inspection: clean_car -> no_damage (no edit call), faded_headlights -> fixable (yellowed headlight). All 12 fixtures give the expected verdict.
+- faded_headlights, 2 runs: both verified on the first try (ssim 0.878, 0.829). Haze removed, paint/frame/background intact. Lamp internals are necessarily invented (hidden by the haze); one run added a faint person reflection inside the lens (borderline, reads as a natural reflection).
+- Manually reviewed first attempts on the final prompt (edit v3): 8 of 9 same car (the 9th, an invented wheel, is now caught by the edge check). Every preview the current verifier would send was manually good. Gate passes (>= 7/10).

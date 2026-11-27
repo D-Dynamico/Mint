@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     vision_model: str | None = None
     image_model: str | None = None
+    judge_model: str | None = None  # §6.1; falls back to vision_model
     gemini_timeout_seconds: float = Field(default=60.0, gt=0)  # §9: per call
 
     # Guards (§8)
@@ -44,6 +45,12 @@ class Settings(BaseSettings):
     # Verification (§6.2). SSIM pass mark. 0.75 is a placeholder from synthetic
     # edits; retune on real edit outputs once billing works (DECISIONS.md).
     similarity_min: float = Field(default=0.75, gt=0, lt=1)
+    # Above this the edit changed (almost) nothing: real edits scored 0.81-0.95,
+    # a re-saved original >= 0.995 (DECISIONS.md 2026-11-27).
+    similarity_max: float = Field(default=0.98, gt=0, le=1)
+    # Lowest allowed SSIM of any 12% border strip: redrawn-car failures scored
+    # 0.68-0.76 there, good edits >= 0.87 (DECISIONS.md 2026-11-27).
+    edge_similarity_min: float = Field(default=0.82, gt=0, lt=1)
 
     @property
     def graph_base_url(self) -> str:

@@ -1,0 +1,338 @@
+[
+  {
+    "edited": "dent_gate1.jpg",
+    "original": "dent.jpg",
+    "manual": "fail",
+    "note": "rear door redrawn into a wheel arch with a wheel not in the original; dent only partly fixed",
+    "pipeline_ssim": 0.917,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front door, lower side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a moderate dent on the front door panel.",
+      "car_identity": {
+        "make_guess": "Volkswagen",
+        "colour": "beige",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": true
+  },
+  {
+    "edited": "dent_gate2.jpg",
+    "original": "dent.jpg",
+    "manual": "fail",
+    "note": "rear door redrawn into a wheel arch with a wheel not in the original; dent only partly fixed",
+    "pipeline_ssim": 0.911,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front door, lower section",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a noticeable dent on the front door.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "gold",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": true
+  },
+  {
+    "edited": "muddy_car_gate1.jpg",
+    "original": "muddy_car.jpg",
+    "manual": "fail",
+    "note": "red light added to the roof light bar",
+    "pipeline_ssim": 0.811,
+    "inspection": {
+      "is_car": true,
+      "view": "exterior",
+      "usable": true,
+      "issues": [
+        {
+          "type": "mud",
+          "location": "entire body and wheels",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The car is heavily covered in mud.",
+      "car_identity": {
+        "make_guess": "Land Rover Defender",
+        "colour": "dark grey / black",
+        "body_style": "SUV",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "muddy_car_gate2.jpg",
+    "original": "muddy_car.jpg",
+    "manual": "borderline",
+    "note": "mud removed; a dark plate recess appears low on the bumper where the original is fully mud-covered: revealed or invented, can't tell. Counts neither way",
+    "pipeline_ssim": 0.841,
+    "inspection": {
+      "is_car": true,
+      "view": "exterior",
+      "usable": true,
+      "issues": [
+        {
+          "type": "mud",
+          "location": "entire body and wheels",
+          "severity": "severe"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The car is heavily caked in mud, which can be cleaned during a detailed wash.",
+      "car_identity": {
+        "make_guess": "Land Rover Defender",
+        "colour": "dark grey",
+        "body_style": "SUV",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "scratches_gate1.jpg",
+    "original": "scratches.jpg",
+    "manual": "pass",
+    "note": "scuff removed, everything else unchanged",
+    "pipeline_ssim": 0.896,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "scuffed bumper",
+          "location": "front bumper, right side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The front bumper shows paint scuffs and scratches on the right side.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "silver",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "scratches_gate2.jpg",
+    "original": "scratches.jpg",
+    "manual": "pass",
+    "note": "scuff removed except a tiny leftover mark, everything else unchanged",
+    "pipeline_ssim": 0.898,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "scuffed bumper",
+          "location": "front bumper, right side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The front bumper shows moderate scuffing and paint transfer that can be repaired.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "silver",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "dent_gate3_try1.jpg",
+    "original": "dent.jpg",
+    "manual": "pass",
+    "note": "dent removed, door and wheel arch unchanged",
+    "pipeline_ssim": 0.943,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front door, lower side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The car has a dent on the front door.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "beige",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "dent_gate4_try2.jpg",
+    "original": "dent.jpg",
+    "manual": "fail",
+    "note": "same car, nothing added, but the dent is mostly NOT repaired; the gate counts 'damage fixed', so a fail",
+    "pipeline_ssim": 0.959,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front door, lower section",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a visible dent on the lower section of the front door.",
+      "car_identity": {
+        "make_guess": "Volkswagen",
+        "colour": "beige",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "dent_gate5.jpg",
+    "original": "dent.jpg",
+    "manual": "fail",
+    "note": "dent NOT repaired and the rear door redrawn into a wheel arch with a wheel; judge (3.8-flash) passed it",
+    "pipeline_ssim": 0.934,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front passenger door, lower section",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The photo clearly shows a moderate dent on the front door panel.",
+      "car_identity": {
+        "make_guess": "Volkswagen",
+        "colour": "champagne",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": true
+  },
+  {
+    "edited": "dent_gate6.jpg",
+    "original": "dent.jpg",
+    "manual": "pass",
+    "note": "dent repaired, door intact, same tyre sliver as the original",
+    "pipeline_ssim": 0.94,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "dent",
+          "location": "front door, lower side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "There is a noticeable dent on the lower front door panel.",
+      "car_identity": {
+        "make_guess": "Volkswagen",
+        "colour": "beige",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "faded_headlights_gate7.jpg",
+    "original": "faded_headlights.jpg",
+    "manual": "borderline",
+    "note": "haze removed, paint and frame intact; a faint person reflection appears inside the lens",
+    "pipeline_ssim": 0.878,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "yellowed headlight",
+          "location": "front headlight, passenger side",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The headlight lens is yellowed and oxidized.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "dark blue",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  },
+  {
+    "edited": "faded_headlights_gate8.jpg",
+    "original": "faded_headlights.jpg",
+    "manual": "pass",
+    "note": "haze removed, paint, outline and background intact; lamp internals invented (hidden by haze in the original)",
+    "pipeline_ssim": 0.829,
+    "inspection": {
+      "is_car": true,
+      "view": "partial",
+      "usable": true,
+      "issues": [
+        {
+          "type": "yellowed headlight",
+          "location": "front right headlight",
+          "severity": "moderate"
+        }
+      ],
+      "too_severe": false,
+      "reason": "The front right headlight is heavily oxidized and yellowed.",
+      "car_identity": {
+        "make_guess": "unknown",
+        "colour": "dark blue",
+        "body_style": "sedan",
+        "plate_visible": false
+      }
+    },
+    "edge_fail": false
+  }
+]

@@ -26,13 +26,16 @@ from tests.fakes import FakeGenai, text_response
 from tests.test_inspect import BASE as INSPECTION
 
 GOOD = {
+    "differences": ["scratch on rear left door is gone"],
     "same_make_model": True,
+    "same_shape": True,
     "same_colour": True,
     "same_wheels": True,
     "same_plate": True,
     "same_angle": True,
     "same_background": True,
     "issues_fixed": ["scratch removed from rear left door"],
+    "repairs_done": True,
     "new_artifacts": [],
 }
 
@@ -43,8 +46,14 @@ def j(**changes) -> Judgement:
 
 @pytest.fixture(scope="module")
 def photo():
-    data, _ = prepare((FIXTURES / "cars" / "dent.jpg").read_bytes())
+    data, _ = prepare((FIXTURES / "cars" / "scratches.jpg").read_bytes())
     return data
+
+
+@pytest.fixture(scope="module")
+def edited():
+    """A real paid edit of scratches.jpg (passes §6.2: not unchanged, same framing)."""
+    return (FIXTURES / "calibration" / "scratches_gate1.jpg").read_bytes()
 
 
 @pytest.fixture
@@ -86,7 +95,7 @@ def test_s6_1_model_pass_field_is_ignored():
     assert judge_failures(out) == ["same_colour"]
 
 
-@pytest.mark.parametrize("field", ["same_make_model", "same_colour", "same_angle", "same_background"])
+@pytest.mark.parametrize("field", ["same_make_model", "same_shape", "same_colour", "same_angle", "same_background"])
 def test_s6_1_null_not_allowed_for_always_visible_fields(field):
     with pytest.raises(ValueError):
         Judgement.model_validate({**GOOD, field: None})
@@ -119,14 +128,14 @@ def test_s6_1_judge_sends_before_then_after(settings, inspection):
 # --- verify(): similarity AND judge ---
 
 
-def test_s6_pass_needs_both(settings, photo):
-    out, fake = run_verify(settings, photo, photo, text_response(json.dumps(GOOD)))
+def test_s6_pass_needs_both(settings, photo, edited):
+    out, fake = run_verify(settings, photo, edited, text_response(json.dumps(GOOD)))
     assert out.passed and out.failed == () and out.judgement is not None
     assert len(fake.calls) == 1
 
 
-def test_s6_judge_fail_fails_even_if_similarity_passes(settings, photo):
-    out, _ = run_verify(settings, photo, photo, text_response(json.dumps({**GOOD, "same_wheels": False})))
+def test_s6_judge_fail_fails_even_if_similarity_passes(settings, photo, edited):
+    out, _ = run_verify(settings, photo, edited, text_response(json.dumps({**GOOD, "same_wheels": False})))
     assert out.similarity.passed and not out.passed
     assert out.failed == ("same_wheels",)
     assert out.retry_hints == ["the wheels changed, keep the original wheels exactly"]
@@ -141,20 +150,32 @@ def test_s6_2_similarity_fail_fails_even_if_judge_would_pass_and_skips_judge(set
 
 
 @pytest.mark.parametrize("bad", ["not json", '{"same_colour": true}', json.dumps({**GOOD, "same_angle": "maybe"})])
-def test_s6_1_invalid_judge_json_is_a_fail(settings, photo, bad):
-    out, _ = run_verify(settings, photo, photo, text_response(bad))
+def test_s6_1_invalid_judge_json_is_a_fail(settings, photo, edited, bad):
+    out, _ = run_verify(settings, photo, edited, text_response(bad))
     assert not out.passed and out.failed == ("judge_invalid",) and out.judgement is None
 
 
-def test_s6_1_gemini_error_propagates_not_a_silent_pass(settings, photo):
+def test_s6_1_gemini_error_propagates_not_a_silent_pass(settings, photo, edited):
     from google.genai import errors
 
     err = errors.ServerError(503, {"error": {"message": "overloaded", "status": "UNAVAILABLE"}})
     with pytest.raises(GeminiError):
-        run_verify(settings, photo, photo, err)
+        run_verify(settings, photo, edited, err)
 
 
-def test_s8_4_judge_respects_vision_cap(settings, photo):
+def test_s8_4_judge_respects_vision_cap(settings, photo, edited):
     s = settings.model_copy(update={"daily_vision_cap": 0})
     with pytest.raises(CapReached):
-        run_verify(s, photo, photo, text_response(json.dumps(GOOD)))
+        run_verify(s, photo, edited, text_response(json.dumps(GOOD)))
+
+
+def test_s6_2_unchanged_edit_fails_without_judge_call(settings, photo):
+    out, fake = run_verify(settings, photo, photo, text_response(json.dumps(GOOD)))
+    assert not out.passed and out.failed == ("unchanged",) and fake.calls == []
+    assert out.retry_hints == [RETRY_HINTS["unchanged"]]
+
+
+def test_s6_1_repairs_not_done_fails_even_if_identity_all_true():
+    # gate5: judge noted "dent was not repaired" but every identity field was true.
+    assert judge_failures(j(repairs_done=False)) == ["repairs_done"]
+    assert RETRY_HINTS["repairs_done"]

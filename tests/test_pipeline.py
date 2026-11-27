@@ -65,7 +65,8 @@ def judge(**changes):
     return text_response(json.dumps({**JUDGE_OK, **changes}))
 
 
-EDIT_OK = image_response(PHOTO, "image/jpeg")  # same framing: passes §6.2
+# A real paid edit of dent.jpg: same framing, not unchanged, so it passes §6.2.
+EDIT_OK = image_response((FIXTURES / "calibration" / "dent_gate3_try1.jpg").read_bytes(), "image/jpeg")
 
 
 @pytest.fixture

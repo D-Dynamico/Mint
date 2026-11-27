@@ -16,18 +16,15 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 - Same verdicts on 2 consecutive runs for the first 8 (stability looks fine)
 - 10 MB crushed.jpg timed out (60s) until photos were shrunk first: `app/pipeline/images.prepare()` (EXIF rotate, max 1600px, JPEG, metadata stripped). Gateway now also wraps SDK network errors as GeminiError
 
-## Judge live check (`scripts/judge_fixtures.py`, synthetic edits on dent/scratches/muddy_car)
-- 9/9 right send/block outcome: unchanged passes, colour shift and sticker fail
-- Sticker always named new_artifacts; colour shift named same_colour only 1/3 (else background/artifacts), so retry hints may be off
-- First colour variant was a no-op on the silver car (low saturation), fixed in the script
-- GAP: an unchanged photo passes verify(), and the judge claimed "dent fixed" on it. issues_fixed is not trustworthy. Needs a "nothing was repaired" check; decide once real edits show what SSIM a genuine edit scores (re-encode alone is >= 0.995)
+## Quality gate + calibration (details in DECISIONS.md 2026-11-27)
+- Gate exposed 3 bad edits passing verification (invented wheel at frame edge x2, red light). Fixed with: judge v2 (differences first, same_shape, repairs_done), JUDGE_MODEL=gemini-3.8-flash (in .env), deterministic edge check, SIMILARITY_MAX
+- fixtures/calibration: 10 real edits with manual labels; `scripts.calibrate_verifier --runs 3`: 0/30 leaks
+- Dent is the hard case: model often redraws the rear door/wheel or skips the dent. Now caught, but costs retries/refusals
 
 ## Next
-1. Quality gate (WORKFLOWS Stage 2): 2 runs per fixture, manual same-car score >= 7/10, table in DECISIONS.md. Needs the missing fixtures: clean car, faded headlights, one more cosmetic mix
-2. "Nothing repaired" check: real edits scored 0.78-0.95 SSIM, re-encode >= 0.995. Pick a bound (~0.98) once more edits are in
-3. Retune SIMILARITY_MIN on those runs
-4. Then PIPELINE_ENABLED=true + restart server, live test on WhatsApp
-5. Stage 4: deploy (Render), README
+1. Optional fixture: one more cosmetic mix (clean_car + faded_headlights added, all 12 verdicts right, gate passed)
+2. PIPELINE_ENABLED=true + restart server, live WhatsApp test (paid key, ~5-8 cents per photo)
+3. Stage 4: deploy (Render), README
 
 ## Blockers
 - None. Paid key now: user photos may go to Gemini once PIPELINE_ENABLED=true

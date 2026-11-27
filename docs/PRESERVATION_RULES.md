@@ -36,17 +36,20 @@ Stricter retry prompt (§6.3) adds the specific check that failed (e.g. "the whe
 ## §6.1 AI judge
 Gemini vision gets before + after, returns JSON:
 ```
-same_make_model: bool, same_colour: bool, same_wheels: bool | null,
+differences: [str],   # listed first: makes the judge look before it answers
+same_make_model: bool, same_shape: bool, same_colour: bool, same_wheels: bool | null,
 same_plate: bool | null, same_angle: bool, same_background: bool,
-issues_fixed: [str], new_artifacts: [str]
+issues_fixed: [str], repairs_done: bool, new_artifacts: [str]
 ```
-Pass only if every identity field is true (or null where not visible) and `new_artifacts` is empty. We compute pass from the fields; the model is not asked for an overall verdict. Similarity (§6.2) runs first and a fail there skips the judge call. Each failed field maps to a hint for the §6.3 stricter prompt.
+Pass only if every identity field is true (or null where not visible), `repairs_done` is true and `new_artifacts` is empty. Judge model: `JUDGE_MODEL` (calibrated choice in DECISIONS.md). We compute pass from the fields; the model is not asked for an overall verdict. Similarity (§6.2) runs first and a fail there skips the judge call. Each failed field maps to a hint for the §6.3 stricter prompt.
 
 ## §6.2 Deterministic check
 The judge is a Gemini model grading an image made by a Gemini model, so it may go easy on its own output. This check matters most. Add a check that isn't an AI:
 - Size mismatch: the edit model may return a different resolution. If the aspect ratio differs from the original by more than 2%, fail (framing or crop changed). Otherwise resize the output to the original's dimensions before comparing. Never compare images of different sizes.
 - Downscale both to 256px grayscale, compute SSIM (scikit-image) or a perceptual hash distance.
 - Refurbishment changes surfaces a bit. A changed angle, crop or background changes the structure a lot. Fail below `SIMILARITY_MIN`.
+- Fail at or above `SIMILARITY_MAX`: the edit repaired nothing.
+- Edge check: SSIM of each 12% border strip. Any strip below `EDGE_SIMILARITY_MIN` fails: the model reframed or invented something at the frame edge (seen: a wheel the original didn't show).
 - Tune `SIMILARITY_MIN` on the fixtures: log scores for good and bad outputs, pick a threshold between them, record it in DECISIONS.md.
 Overall pass = judge pass AND similarity pass.
 

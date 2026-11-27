@@ -46,7 +46,12 @@ class Gemini:
             ),
         )
 
-    async def vision_json(self, images: list[tuple[bytes, str]], prompt: str, schema: type[T]) -> T:
+    @property
+    def judge_model(self) -> str:
+        """§6.1 judge: JUDGE_MODEL if set, else the inspection model."""
+        return self._s.judge_model or self._s.vision_model
+
+    async def vision_json(self, images: list[tuple[bytes, str]], prompt: str, schema: type[T], model: str | None = None) -> T:
         """Images + prompt in, schema-validated JSON out (§4, §6.1). Charges one vision call."""
         contents = [types.Part.from_bytes(data=data, mime_type=mime) for data, mime in images]
         contents.append(prompt)
@@ -56,7 +61,7 @@ class Gemini:
             temperature=0.0,
         )
         guards.charge("vision", self._s)
-        response = await self._call(self._s.vision_model, contents, config)
+        response = await self._call(model or self._s.vision_model, contents, config)
         text = response.text or ""
         try:
             return schema.model_validate_json(text)

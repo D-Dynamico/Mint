@@ -32,7 +32,10 @@ MUST_NOT_CHANGE = [
     "paint colour and finish (gloss, matte or metallic), the exact shade",
     "wheels: design, size and colour (clean them, never replace them)",
     "badges, logos and the number plate (text and position)",
-    "camera angle, framing and crop",
+    "camera angle, framing and crop: show nothing that is outside the original frame",
+    # Quality gate 2026-11-27: a door was redrawn into a new wheel arch, a red light was added.
+    "body shape: every panel line, door edge, wheel arch and wheel stays exactly where it is",
+    "lights, mirrors and roof items: add none, remove none, keep their colour",
     "background, surroundings, lighting direction and time of day",
     "aftermarket parts in the original (spoilers, roof racks, stickers)",
 ]

@@ -29,7 +29,7 @@ Keep `whatsapp/client.py` behind a small interface (`fetch_media`, `send_text`, 
 5. Job: non-image message gets a short "send me a photo of your car" reply. An image sent as a document counts as an image (§9).
 6. Job: image message. Try per-user lock (§8.2). Busy: send "one photo at a time, working on your first one" once per burst, then drop the photo.
 7. Check rate limit and spend cap (§8.3, §8.4). Over: polite reply, stop.
-8. Send "Got it, working on your preview (~20 sec)".
+8. Send "Got it, working on your preview (~30 sec)".
 9. Download media right away, the URL expires within minutes (§3.3).
 10. Inspect (§4). Not a car / blurry / interior / too severe: reply with the reason, stop.
 11. Edit (§5), verify (§6). Fail: one retry with a stricter prompt (§6.3). Fail again: honest "couldn't make a reliable preview" reply.

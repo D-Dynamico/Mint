@@ -10,6 +10,7 @@ paid calls go through guards.charge. Fixtures only.
 
     .venv\\Scripts\\python -m scripts.edit_fixtures              # fixable fixtures
     .venv\\Scripts\\python -m scripts.edit_fixtures dent.jpg     # just these
+    .venv\\Scripts\\python -m scripts.edit_fixtures --tag run1   # save under out/edit/run1/
 """
 
 import asyncio
@@ -31,14 +32,14 @@ from app.pipeline.preview import generate
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures" / "cars"
 OUT = ROOT / "out" / "edit"
-DEFAULT = ["dent.jpg", "scratches.jpg", "muddy_car.jpg"]  # verdict "fixable" in the inspection run
+DEFAULT = ["dent.jpg", "scratches.jpg", "muddy_car.jpg", "faded_headlights.jpg"]  # verdict "fixable" in the inspection run
 
 
 def size(data: bytes) -> tuple[int, int]:
     return Image.open(io.BytesIO(data)).size
 
 
-async def run_one(name: str, gemini: Gemini, settings) -> bool:
+async def run_one(name: str, gemini: Gemini, settings, out: Path) -> bool:
     stem = Path(name).stem
     t0 = time.monotonic()
     photo, _ = prepare((FIXTURES / name).read_bytes())
@@ -47,14 +48,14 @@ async def run_one(name: str, gemini: Gemini, settings) -> bool:
     record = {"photo": name, "size": size(photo), "verdict": verdict.code, "inspection": inspection.model_dump(), "attempts": []}
     if not verdict.proceed:
         print(f"{name:16} stop: {verdict.code}")
-        (OUT / f"{stem}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+        (out / f"{stem}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         return False
 
     preview = await generate(photo, inspection, gemini, settings)
     for a in preview.attempts:
         row = {"try": a.number, "seconds": round(a.seconds, 1), "image": a.output is not None}
         if a.output is not None:
-            (OUT / f"{stem}_try{a.number}.jpg").write_bytes(a.output[0])
+            (out / f"{stem}_try{a.number}.jpg").write_bytes(a.output[0])
             v = a.verification
             row |= {
                 "out_size": size(a.output[0]),
@@ -71,28 +72,35 @@ async def run_one(name: str, gemini: Gemini, settings) -> bool:
         print(f"{name:16} try {a.number}  {a.seconds:5.1f}s  ssim {ssim}  out {row.get('out_size', '-')}  {status}")
 
     if preview.image is not None:
-        (OUT / f"{stem}_preview.jpg").write_bytes(compose.compose(photo, preview.image))
+        (out / f"{stem}_preview.jpg").write_bytes(compose.compose(photo, preview.image))
     record["sent"] = preview.image is not None
     record["total_seconds"] = round(time.monotonic() - t0, 1)
-    (OUT / f"{stem}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    (out / f"{stem}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     print(f"{name:16} => {'preview' if record['sent'] else 'NOT CONFIDENT'} in {record['total_seconds']}s (input {record['size']})")
     return record["sent"]
 
 
-async def main(names: list[str]) -> int:
-    OUT.mkdir(parents=True, exist_ok=True)
+async def main(names: list[str], tag: str | None = None) -> int:
+    out = OUT / tag if tag else OUT
+    out.mkdir(parents=True, exist_ok=True)
     settings = get_settings()
     gemini = Gemini(settings)
     sent = errors = 0
     for name in names:
         try:
-            sent += await run_one(name, gemini, settings)
+            sent += await run_one(name, gemini, settings, out)
         except GeminiError as e:
             errors += 1
             print(f"{name:16} ERROR {e}")
-    print(f"\n{sent}/{len(names)} previews verified, {errors} errors. Review {OUT.relative_to(ROOT)}")
+    print(f"\n{sent}/{len(names)} previews verified, {errors} errors. Review {out.relative_to(ROOT)}")
     return 1 if errors else 0
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main(sys.argv[1:] or DEFAULT)))
+    args = sys.argv[1:]
+    tag = None
+    if "--tag" in args:
+        i = args.index("--tag")
+        tag = args[i + 1]
+        del args[i : i + 2]
+    sys.exit(asyncio.run(main(args or DEFAULT, tag)))

@@ -42,3 +42,5 @@ Break it on purpose, the suite must fail:
 - Re-enable INFO logging for `httpx` (it logs signed media URLs, §11)
 - Skip the per-user lock or the rate limit in the worker (§8.2, §8.3)
 - Retry without the §6.3 hints (the second prompt must name what failed)
+- Skip the §6.2 upper bound or edge check, or ignore `repairs_done` in §6.1
+- `scripts.calibrate_verifier` must report 0 leaks on `fixtures/calibration/` after any judge or threshold change

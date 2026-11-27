@@ -23,8 +23,9 @@ from app.pipeline.inspect import Inspection
 
 ASPECT_TOLERANCE = 0.02  # §6.2: more than 2% off means framing or crop changed
 COMPARE_SIDE = 256  # §6.2: compare at 256px grayscale
+EDGE_FRACTION = 0.12  # width of each border strip for the edge check
 
-Reason = Literal["ok", "aspect_ratio", "below_min", "unreadable"]
+Reason = Literal["ok", "aspect_ratio", "below_min", "unchanged", "edge_changed", "unreadable"]
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,21 @@ class Similarity:
     passed: bool
     reason: Reason
     score: float | None = None  # SSIM, 1.0 = identical; None if not compared
+    edge_score: float | None = None  # lowest SSIM of the four border strips
+
+
+def _edge_min(a: np.ndarray, b: np.ndarray) -> float:
+    """Lowest SSIM over the four border strips.
+
+    Quality gate 2026-11-27: every "same car redrawn" failure put new content
+    at a frame edge (a wheel the original didn't show), which barely moves the
+    whole-image score but drops that strip to 0.68-0.76. Good edits kept every
+    strip >= 0.87.
+    """
+    h, w = a.shape
+    kh, kw = max(7, int(h * EDGE_FRACTION)), max(7, int(w * EDGE_FRACTION))
+    strips = [(slice(None), slice(0, kw)), (slice(None), slice(w - kw, None)), (slice(0, kh), slice(None)), (slice(h - kh, None), slice(None))]
+    return min(float(structural_similarity(a[s], b[s], data_range=255)) for s in strips)
 
 
 def _open(data: bytes) -> Image.Image:
@@ -46,10 +62,15 @@ def _small(img: Image.Image) -> np.ndarray:
     return np.asarray(img)
 
 
-def similarity(original: bytes, edited: bytes, minimum: float) -> Similarity:
+def similarity(
+    original: bytes, edited: bytes, minimum: float, maximum: float | None = None, edge_minimum: float | None = None
+) -> Similarity:
     """§6.2 check. `original` is the photo the edit model was given (after prepare()).
 
-    `minimum` comes from settings.similarity_min (thresholds live in config).
+    Thresholds come from settings (similarity_min / _max / edge_similarity_min).
+    At or above `maximum` the edit repaired nothing; any border strip below
+    `edge_minimum` means content changed at the frame edge (reframing or
+    invented parts). Both fail.
     """
     try:
         a, b = _open(original), _open(edited)
@@ -64,9 +85,14 @@ def similarity(original: bytes, edited: bytes, minimum: float) -> Similarity:
 
     small_a, small_b = _small(a), _small(b)
     score = float(structural_similarity(small_a, small_b, data_range=255))
+    edge = _edge_min(small_a, small_b)
     if score < minimum:
-        return Similarity(False, "below_min", score)
-    return Similarity(True, "ok", score)
+        return Similarity(False, "below_min", score, edge)
+    if maximum is not None and score >= maximum:
+        return Similarity(False, "unchanged", score, edge)
+    if edge_minimum is not None and edge < edge_minimum:
+        return Similarity(False, "edge_changed", score, edge)
+    return Similarity(True, "ok", score, edge)
 
 
 # --- §6.1 AI judge ---
@@ -74,30 +100,43 @@ def similarity(original: bytes, edited: bytes, minimum: float) -> Similarity:
 
 class Judgement(BaseModel):
     """§6.1 schema. No `pass` field: we compute pass ourselves from the fields
-    and never trust a model's own overall verdict (DECISIONS.md 2026-11-27)."""
+    and never trust a model's own overall verdict (DECISIONS.md 2026-11-27).
 
+    `differences` comes first on purpose: listing every change before the
+    yes/no fields made the judge notice things it otherwise skipped
+    (calibration, DECISIONS.md 2026-11-27). It is not used in the pass rule.
+    """
+
+    differences: list[str]
     same_make_model: bool
+    same_shape: bool
     same_colour: bool
     same_wheels: bool | None  # null: wheels not in frame (close-ups)
     same_plate: bool | None  # null: no plate visible
     same_angle: bool
     same_background: bool
     issues_fixed: list[str]
+    repairs_done: bool
     new_artifacts: list[str]
 
 
-IDENTITY_FIELDS = ("same_make_model", "same_colour", "same_wheels", "same_plate", "same_angle", "same_background")
+IDENTITY_FIELDS = (
+    "same_make_model", "same_shape", "same_colour", "same_wheels", "same_plate", "same_angle", "same_background",
+)  # fmt: skip
 
 # §6.3: what the stricter retry prompt says for each failed check.
 RETRY_HINTS = {
     "framing": "the framing or camera angle changed, keep the exact original framing and crop",
+    "unchanged": "the previous attempt changed almost nothing, actually repair every item on the fix list",
     "same_make_model": "the car's make or model changed, keep the exact same car",
+    "same_shape": "the body shape changed, keep every panel line, door edge, wheel arch and wheel exactly where it is",
     "same_colour": "the paint colour changed, keep the exact original shade and finish",
     "same_wheels": "the wheels changed, keep the original wheels exactly",
     "same_plate": "the number plate changed or was added, keep the original plate exactly, and if there was none do not add one",
-    "same_angle": "the camera angle changed, keep the exact original angle",
+    "same_angle": "the camera angle or crop changed, keep the exact original framing and show nothing outside it",
     "same_background": "the background changed, keep the original background exactly",
-    "new_artifacts": "new objects or artifacts appeared, add nothing that is not in the original",
+    "repairs_done": "the listed damage was not repaired, actually repair every item on the fix list",
+    "new_artifacts": "new objects, lights or details appeared, add nothing that is not in the original",
     "judge_invalid": "keep everything except the listed repairs exactly as in the original",
 }
 
@@ -106,15 +145,25 @@ JUDGE_PROMPT = """You check a car refurbishment preview. Image 1 is the ORIGINAL
 The edit was only allowed to fix: {fix_list}.
 The original car (from an earlier inspection): {colour} {body_style}, make guess {make}, number plate {plate}.
 
-Compare image 2 against image 1. Be strict: the whole point is that it must be the SAME car in the SAME photo.
+The whole point is that image 2 must be the SAME car in the SAME photo, with only the allowed repairs. Edited images often hide small changes, so look hard.
+
+Step 1, differences: compare the two images region by region and list EVERY visible difference, however small, including the allowed repairs. Check in this order:
+  the four edges of the frame (is anything newly visible or cut off at any edge?),
+  body shape (panel lines, door edges and gaps, wheel arches, bumpers, roof line),
+  wheels and tyres, lights (head, tail, fog, roof lights, indicators),
+  mirrors, roof items, trim, badges, any text, the plate,
+  paint colour, background and lighting.
+Step 2, fill the fields from that list. Every difference that is not one of the allowed repairs must make a field false or go in new_artifacts.
 - same_make_model: same make, model, trim and body style.
+- same_shape: every panel line, door edge, wheel arch, bumper and the roof line is in the same place with the same shape. A door that ends differently, or a wheel arch that moved or appeared, is false. Repairing an allowed dent restores the panel's original smooth surface: that is an allowed repair, NOT a shape change.
 - same_colour: same paint colour, exact shade and finish (gloss, matte, metallic). Cleaner or shinier paint is fine; a different shade is not.
-- same_wheels: same wheel design, size and colour. Cleaner is fine. null if no wheel is visible in image 1.
-- same_plate: same plate text and position. null if no plate is visible in image 1.
-- same_angle: same camera angle, framing and crop.
+- same_wheels: same wheel design, size, colour and position. Cleaner is fine. null if no wheel is visible in image 1.
+- same_plate: same plate text and position, and no plate added. null if no plate is visible in either image.
+- same_angle: same camera angle, framing and crop. Anything newly visible at an edge of the frame (part of a wheel, more of the car, more background) is false.
 - same_background: same background, surroundings, lighting direction and time of day.
 - issues_fixed: which of the allowed repairs were actually done, in a few words each.
-- new_artifacts: anything in image 2 that is not in image 1 and is not one of the allowed repairs: added or removed objects, badges, stickers or parts, warped shapes, smeared text, extra reflections, AI glitches. Empty list if none.
+- repairs_done: true only if every item on the allowed fix list is clearly repaired in image 2. A tiny leftover mark is fine; damage that is still plainly visible is false.
+- new_artifacts: anything in image 2 that is not in image 1 and is not an allowed repair: added or removed objects, lights, badges, stickers or parts, warped shapes, smeared text, AI glitches. Empty list if none.
 
 When unsure whether something changed, say it changed (false, or list it in new_artifacts)."""
 
@@ -132,8 +181,10 @@ def build_judge_prompt(inspection: Inspection) -> str:
 
 
 def judge_failures(j: Judgement) -> list[str]:
-    """§6.1: pass only if every identity field is true (or null) and new_artifacts is empty."""
+    """§6.1: pass only if every identity field is true (or null), the repairs were done and new_artifacts is empty."""
     failed = [f for f in IDENTITY_FIELDS if getattr(j, f) is False]
+    if not j.repairs_done:  # gate5: judge wrote "dent was not repaired" yet every identity field was true
+        failed.append("repairs_done")
     if j.new_artifacts:
         failed.append("new_artifacts")
     return failed
@@ -142,7 +193,7 @@ def judge_failures(j: Judgement) -> list[str]:
 async def judge(original: bytes, edited: bytes, edited_mime: str, inspection: Inspection, gemini: Gemini) -> Judgement:
     """One vision call (charged by the gateway). Raises ModelOutputInvalid on bad JSON."""
     images = [(original, "image/jpeg"), (edited, edited_mime)]
-    return await gemini.vision_json(images, build_judge_prompt(inspection), Judgement)
+    return await gemini.vision_json(images, build_judge_prompt(inspection), Judgement, model=gemini.judge_model)
 
 
 # --- §6 overall ---
@@ -169,9 +220,9 @@ async def verify(
     call would be wasted money. Invalid judge JSON is a fail, not an error.
     Other GeminiErrors (timeout, cap reached) propagate to the worker.
     """
-    sim = similarity(original, edited, settings.similarity_min)
+    sim = similarity(original, edited, settings.similarity_min, settings.similarity_max, settings.edge_similarity_min)
     if not sim.passed:
-        return Verification(False, ("framing",), sim)
+        return Verification(False, ("unchanged" if sim.reason == "unchanged" else "framing",), sim)
     try:
         j = await judge(original, edited, edited_mime, inspection, gemini)
     except ModelOutputInvalid:

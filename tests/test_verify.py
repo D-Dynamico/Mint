@@ -132,3 +132,60 @@ def test_s6_2_threshold_comes_from_config(photo):
 def test_s6_2_similarity_min_validated(settings):
     with pytest.raises(ValueError, match="similarity_min"):
         Settings(_env_file=None, **{**settings.model_dump(), "similarity_min": 1.5})
+
+
+def test_s6_2_unchanged_output_fails_as_nothing_repaired(photo, settings):
+    # Live judge check: an unchanged photo passed verify() and the judge claimed a fix.
+    data, img = photo
+    r = similarity(data, jpeg(img, 90), settings.similarity_min, settings.similarity_max)
+    assert r.passed is False and r.reason == "unchanged" and r.score >= settings.similarity_max
+
+
+def test_s6_2_real_edit_scores_sit_between_min_and_max(settings):
+    # Real paid edits (fixtures/calibration) must not trip either bound.
+    import json
+
+    cal = FIXTURES / "calibration"
+    for item in json.loads((cal / "labels.json").read_text(encoding="utf-8")):
+        original, _ = prepare((CARS / item["original"]).read_bytes())
+        r = similarity(original, (cal / item["edited"]).read_bytes(), settings.similarity_min, settings.similarity_max)
+        assert r.reason == "ok", (item["edited"], r)
+
+
+# --- edge check: content changed at the frame edge (redrawn car, invented wheel) ---
+
+import json as _json  # noqa: E402
+
+CAL = FIXTURES / "calibration"
+LABELS = _json.loads((CAL / "labels.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("item", LABELS, ids=[i["edited"] for i in LABELS])
+def test_s6_2_edge_check_on_real_edits(item, settings):
+    # Redrawn-car failures (a wheel invented at the right edge) fail the edge
+    # check; every good or borderline edit passes it. The red-light failure is
+    # not at an edge: that one is the judge's job.
+    original, _ = prepare((CARS / item["original"]).read_bytes())
+    r = similarity(original, (CAL / item["edited"]).read_bytes(), settings.similarity_min, settings.similarity_max, settings.edge_similarity_min)
+    if item["edge_fail"]:
+        assert r.reason == "edge_changed" and r.edge_score < settings.edge_similarity_min
+    else:
+        assert r.passed, (item["edited"], r)
+
+
+def test_s6_2_change_at_frame_edge_fails_edge_check(photo, settings):
+    data, img = photo
+    w, h = img.size
+    out = img.copy()
+    ImageDraw.Draw(out).ellipse([w * 0.9, h * 0.6, w * 1.1, h * 1.0], fill=(15, 15, 15))  # a "wheel" appears at the edge
+    r = similarity(data, jpeg(out), settings.similarity_min, settings.similarity_max, settings.edge_similarity_min)
+    assert r.reason == "edge_changed"
+
+
+def test_s6_2_same_change_in_the_middle_passes_edge_check(photo, settings):
+    data, img = photo
+    w, h = img.size
+    out = img.copy()
+    ImageDraw.Draw(out).rectangle([w * 0.4, h * 0.4, w * 0.6, h * 0.6], fill=(120, 120, 120))  # a repaired patch
+    r = similarity(data, jpeg(out), settings.similarity_min, None, settings.edge_similarity_min)  # isolate the edge check
+    assert r.reason == "ok"
