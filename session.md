@@ -22,7 +22,7 @@ _Rewrite this file each session. Current work only. Past decisions go in docs/DE
 ## Next
 1. Own test session with phone-camera photos. Optional DEBUG_SAVE_FAILED=true (saves refusals to out/failed/, 7 days) to review refusals by eye; retune thresholds only if good edits are blocked
 2. Save a flat-tyre photo as fixtures/cars/flat_tyre.jpg, run edit_fixtures + calibrate on it
-3. Set up external /health ping every ~10 min (free plan sleeps after 15 min idle). Stop laptop server + ngrok. Send a real photo end to end
+3. /health ping set up 2026-11-29 (every ~10 min). Confirm it stays warm. Stop laptop server + ngrok. Send a real photo end to end
 4. Add HR as test recipient (they send the Meta code), warn them first. DEBUG_SAVE_FAILED must be off
 5. Gallery for README: needs own photos (fixture rights unclear)
 6. Optional: one more cosmetic-mix fixture. Work on branches off main (main = Render)
